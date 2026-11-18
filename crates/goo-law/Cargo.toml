@@ -1,0 +1,15 @@
+[package]
+name = "goo-law"
+version = "0.0.1"
+description = "A law is written once. The same function gives its value, its exact derivatives, and the source of its own fast kernel. No dependencies."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "goo-law-write"
+path = "src/bin/write.rs"
+
+[[bin]]
+name = "goo-law-bench"
+path = "src/bin/bench.rs"

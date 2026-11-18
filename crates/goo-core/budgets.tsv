@@ -1,0 +1,7 @@
+# name  threads  ns per cell at most, at 1024 x 768 on the Intel i9-9880H Mac (about 1.5 times what was measured)
+# probe: measured 15.3 on 1 thread and 2.4 on 16 (2026-11-16); the same loop in numba: 21 and 2.8
+probe   1    23
+probe   all  4.0
+# sum: in chunk order, each chunk left to right: 0.87 and 0.41. numpy's pairwise sum is 0.34 on one thread.
+sum     1    1.4
+sum     all  0.8

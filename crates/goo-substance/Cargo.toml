@@ -1,0 +1,17 @@
+[package]
+name = "goo-substance"
+version = "0.0.1"
+description = "What goo's substances are: their descriptions with where each number comes from, and the maps from a cell's composition to what the world's laws read."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "goo-substance-bench"
+path = "src/bin/bench.rs"
+
+[dependencies]
+goo-core = { path = "../goo-core" }
+goo-law = { path = "../goo-law" }
+goo-light = { path = "../goo-light" }
+goo-world = { path = "../goo-world" }

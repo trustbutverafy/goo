@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/goo-core", "crates/goo-law", "crates/goo-world", "crates/goo-substance", "crates/goo-light", "xtask"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+rust-version = "1.89"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = true
+
+# Tests run goo's laws for many steps: built without optimisation they take minutes.
+[profile.test]
+opt-level = 2

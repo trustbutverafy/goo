@@ -1,0 +1,8 @@
+# name  threads  ns per cell and step at most, on the Intel i9-9880H Mac, built for that CPU (about 1.5 times what was measured)
+# The library's bench paste (water, gum arabic, rutile) at 1,024 x 768: its diffusion step, and its exchange with the air.
+# Measured 2026-11-17 on a busy machine (load 3 to 4): diffusion 270 on one thread and 35 on sixteen; exchange 285 and 33.
+# Together a megapixel's quiet step is 0.44 s on one thread and 54 ms on sixteen; the Python engine takes 8.5 to 9.3 s on this Mac.
+paste-diffuse       1     400
+paste-diffuse       all   55
+paste-exchange      1     430
+paste-exchange      all   50

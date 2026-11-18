@@ -1,0 +1,453 @@
+<title>The goo position</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column set like a ledger: each section states a claim, shows its mechanism as a drawing, then lists what backs it and what does not. */
+:root {
+  --paper: #f5f6f8; --sheet: #ffffff; --ink: #161a24; --muted: #596173; --rule: #d7dbe4;
+  --law: #2a3fc7;      /* what is lawful, what flows */
+  --debt: #a8452c;     /* what is owed: the impossible */
+  --quiet: #8a92a6;    /* what is only flagged, or unchanged */
+  --wash: #e9ecf8; --debtwash: #f6e7e1;
+  --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #0f121a; --sheet: #171b26; --ink: #e7eaf2; --muted: #9aa3b8; --rule: #2a3041;
+    --law: #93a0ff; --debt: #e39279; --quiet: #6f7890; --wash: #1d2340; --debtwash: #33211c; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --paper: #0f121a; --sheet: #171b26; --ink: #e7eaf2; --muted: #9aa3b8; --rule: #2a3041;
+  --law: #93a0ff; --debt: #e39279; --quiet: #6f7890; --wash: #1d2340; --debtwash: #33211c; color-scheme: dark; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+.page { max-width: 60rem; margin: 0 auto; padding-block: 2.5rem 4rem; display: flex; flex-direction: column; gap: 3.25rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header, section { display: flex; flex-direction: column; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.1rem, 5.5vw, 3.4rem); line-height: 1.05; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.5rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 500; font-size: 1.02rem; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 1.14rem; max-width: 64ch; }
+.num { font-family: var(--mono); font-size: .8rem; color: var(--law); letter-spacing: .06em; }
+ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: .45rem; }
+li { max-width: 68ch; }
+code { font-family: var(--mono); font-size: .86em; }
+.muted { color: var(--muted); }
+.tag { font-family: var(--mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; padding: .08rem .4rem; border: 1px solid var(--rule);
+  border-radius: 3px; color: var(--muted); white-space: nowrap; vertical-align: .08em; }
+.tag.m { color: var(--law); border-color: var(--law); }
+.tag.o { color: var(--debt); border-color: var(--debt); }
+.key { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .88rem; color: var(--muted); }
+figure { margin: 0; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.draw { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); padding: .75rem; }
+.draw svg { display: block; width: 100%; min-width: 680px; height: auto; font-family: var(--body); color: var(--ink); }
+figcaption { font-size: .9rem; color: var(--muted); max-width: 72ch; }
+/* drawing vocabulary */
+.bx { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.bx-law { fill: var(--wash); stroke: var(--law); stroke-width: 1.2; }
+.bx-debt { fill: var(--debtwash); stroke: var(--debt); stroke-width: 1.2; }
+.ln { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.ln-law { fill: none; stroke: var(--law); stroke-width: 2; }
+.ln-debt { fill: none; stroke: var(--debt); stroke-width: 2; }
+.ln-q { fill: none; stroke: var(--quiet); stroke-width: 1; }
+.f-law { fill: var(--law); } .f-debt { fill: var(--debt); } .f-q { fill: var(--quiet); } .f-ink { fill: currentColor; } .f-sheet { fill: var(--sheet); }
+.t { fill: currentColor; font-size: 13px; } .t-s { fill: currentColor; font-size: 11.5px; } .t-m { fill: var(--muted); font-size: 11.5px; }
+.t-h { fill: currentColor; font-size: 13.5px; font-weight: 600; font-family: var(--display); } .t-mono { fill: currentColor; font-size: 12px; font-family: var(--mono); }
+.t-law { fill: var(--law); font-size: 11.5px; } .t-debt { fill: var(--debt); font-size: 11.5px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-weight: 500; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td.n { text-align: right; white-space: nowrap; }
+td b.law { color: var(--law); } td b.debt { color: var(--debt); }
+.bars { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 4.5rem; gap: .45rem .9rem; align-items: center; font-size: .9rem; }
+.bars .track { height: .6rem; background: var(--wash); position: relative; }
+.bars .track i { position: absolute; inset: 0 auto 0 0; background: var(--law); }
+.bars .track i.est { background: repeating-linear-gradient(135deg, var(--law) 0 4px, transparent 4px 7px); }
+.bars .track i.pa { background: var(--quiet); }
+.bars .v { font-family: var(--mono); font-size: .82rem; text-align: right; }
+.bars .axis { grid-column: 2; display: flex; justify-content: space-between; font-family: var(--mono); font-size: .68rem; color: var(--muted); }
+@media (max-width: 560px) { .bars { grid-template-columns: minmax(0, 1fr) 4rem; } .bars .track, .bars .axis { grid-column: 1 / -1; } .bars .v { grid-row: span 1; } }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; }
+@media (max-width: 640px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.cols > div { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.spikes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 2rem; }
+@media (max-width: 640px) { .spikes { grid-template-columns: minmax(0, 1fr); } }
+.spikes > div { border-top: 2px solid var(--law); padding-top: .6rem; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.spikes p { font-size: .93rem; }
+footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 1rem; display: flex; flex-direction: column; gap: .4rem; }
+</style>
+
+<div class="page">
+<header>
+  <span class="eyebrow">goo · the Rust position, second draft · 16 November 2026 · for Vera to argue with</span>
+  <h1>The impossible material and the computing library are one thing</h1>
+  <p class="lede">goo is a medium in which nothing appears that is not the consequence of a description under common laws, and in which no cycle is spent on anything else. That single sentence is both the artistic commitment and the engineering one. This page says what follows from it for a Rust implementation, shows the mechanisms, and separates what we measured from what others have published and from what is only my opinion. Nothing here is built.</p>
+  <div class="key">
+    <span><span class="tag m">measured</span> on the Intel Mac this week</span>
+    <span><span class="tag">prior art</span> published by others, graded in the research report</span>
+    <span><span class="tag">inference</span> reasoning from those, unproven</span>
+    <span><span class="tag o">opinion</span> mine</span>
+  </div>
+</header>
+
+<section>
+  <span class="num">1 · ONE THING</span>
+  <h2>A description goes in, common laws act, and every act returns a receipt</h2>
+  <figure>
+    <div class="draw">
+    <svg viewBox="0 0 920 400" role="img" aria-label="A substance description is all the common laws see; the laws step the world; observers read snapshots and never write; bodies exchange with the world only through ports; every act returns one receipt with matter, energy, light and machine entries.">
+      <defs><marker id="a1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="f-ink"/></marker></defs>
+      <rect class="bx" x="20" y="40" width="200" height="160" rx="5"/>
+      <text class="t-h" x="34" y="64">A description</text>
+      <text class="t-mono" x="34" y="92">ε(ω)</text><text class="t-s" x="92" y="92">how it meets light</text>
+      <text class="t-mono" x="34" y="114">shape</text><text class="t-s" x="92" y="114">its particles</text>
+      <text class="t-mono" x="34" y="136">f</text><text class="t-s" x="92" y="136">what it stores</text>
+      <text class="t-mono" x="34" y="158">Ψ*</text><text class="t-s" x="92" y="158">how it resists</text>
+      <text class="t-mono" x="34" y="180">N</text><text class="t-s" x="92" y="180">what it becomes</text>
+      <rect class="bx-law" x="290" y="40" width="170" height="160" rx="5"/>
+      <text class="t-h" x="304" y="64">Common laws</text>
+      <text class="t-s" x="304" y="92">one step for every</text><text class="t-s" x="304" y="109">substance alike:</text>
+      <text class="t-s" x="304" y="136">lower the stored energy</text><text class="t-s" x="304" y="153">against the dissipation</text>
+      <text class="t-law" x="304" y="182">no branch on a name</text>
+      <rect class="bx" x="530" y="40" width="170" height="160" rx="5"/>
+      <text class="t-h" x="544" y="64">The world</text>
+      <g class="ln-q"><rect x="556" y="82" width="118" height="88"/><path d="M585.5,82 v88 M615,82 v88 M644.5,82 v88 M556,111.3 h118 M556,140.6 h118"/></g>
+      <rect class="f-law" x="586" y="112" width="28" height="28" opacity=".55"/>
+      <text class="t-m" x="556" y="188">tiles, private to the laws</text>
+      <rect class="bx" x="760" y="40" width="140" height="70" rx="5"/>
+      <text class="t-h" x="774" y="64">An observer</text><text class="t-s" x="774" y="88">reads a snapshot</text>
+      <path class="ln" d="M220,120 H286" marker-end="url(#a1)"/><text class="t-m" x="226" y="112">all they see</text>
+      <path class="ln" d="M460,120 H526" marker-end="url(#a1)"/><text class="t-m" x="474" y="112">step</text>
+      <path class="ln" d="M700,76 H756" marker-end="url(#a1)"/><text class="t-m" x="704" y="68">no way back</text>
+      <rect class="bx" x="20" y="260" width="440" height="120" rx="5"/>
+      <text class="t-h" x="34" y="284">Bodies</text>
+      <text class="t-s" x="34" y="310">brush, knife, vessel, tape, the air, the painter's hand</text>
+      <text class="t-s" x="34" y="332">each with its own state and its own account</text>
+      <text class="t-m" x="34" y="360">a tool is a body, with possible and impossible members too</text>
+      <path class="ln-law" d="M400,260 C400,230 615,240 615,204" marker-end="url(#a1)"/>
+      <text class="t-law" x="300" y="240">ports only: flux × potential, velocity × traction</text>
+      <rect class="bx-law" x="530" y="260" width="370" height="120" rx="5"/>
+      <text class="t-h" x="544" y="284">The receipt of every act</text>
+      <text class="t-mono" x="544" y="308">matter</text><text class="t-s" x="620" y="308">closes to rounding</text>
+      <text class="t-mono" x="544" y="328">energy</text><text class="t-s" x="620" y="328">stored, worked, dissipated, owed</text>
+      <text class="t-mono" x="544" y="348">light</text><text class="t-s" x="620" y="348">where every band went</text>
+      <text class="t-mono" x="544" y="368">machine</text><text class="t-s" x="620" y="368">time and bytes, against the bound</text>
+      <path class="ln" d="M720,204 V256" marker-end="url(#a1)"/><text class="t-m" x="728" y="234">returns one</text>
+    </svg>
+    </div>
+    <figcaption>The whole system. The fourth line of the receipt is the new one: what the machine spent, held to a bound the same way matter is held to conservation.</figcaption>
+  </figure>
+  <ul>
+    <li><b>The library's nouns are the material's.</b> A linear-algebra library is about matrices. This one is about substance, law, ledger, port and observer. Tiles, lanes and sums are how those are made, not a layer someone could use without them.</li>
+    <li><b>A closing ledger and a kernel at its bound are the same kind of claim:</b> what the law permits, what was measured, the residual.</li>
+    <li><b>A faked effect and a wasted machine are the same kind of failure.</b> Both put something between the description and what comes out, so neither is traded against the other.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="num">2 · A SUBSTANCE IS ONE DEFINITION</span>
+  <h2>Write the stored energy once; let the compiler make everything else from it</h2>
+  <figure>
+    <div class="draw">
+    <svg viewBox="0 0 920 330" role="img" aria-label="One generic function for a substance's stored energy is compiled five ways: with plain numbers for the value, dual numbers for potentials and curvature, lanes for several cells at once, single precision for light, and intervals for carried bounds and load-time admissibility.">
+      <defs><marker id="a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="f-ink"/></marker></defs>
+      <rect class="bx-law" x="20" y="115" width="270" height="100" rx="5"/>
+      <text class="t-h" x="34" y="140">One definition</text>
+      <text class="t-mono" x="34" y="168">fn stored&lt;R: Real&gt;(q: &amp;[R]) -&gt; R</text>
+      <text class="t-s" x="34" y="194">a substance's free energy, written once</text>
+      <g class="ln"><path d="M290,165 C340,165 350,44 396,44" marker-end="url(#a2)"/><path d="M290,165 C340,165 350,104 396,104" marker-end="url(#a2)"/><path d="M290,165 H396" marker-end="url(#a2)"/><path d="M290,165 C340,165 350,226 396,226" marker-end="url(#a2)"/><path d="M290,165 C340,165 350,286 396,286" marker-end="url(#a2)"/></g>
+      <text class="t-m" x="300" y="150">compiled with</text>
+      <g><rect class="bx" x="400" y="22" width="500" height="44" rx="5"/><text class="t-mono" x="414" y="49">plain numbers</text><text class="t-s" x="560" y="49">the value</text></g>
+      <g><rect class="bx" x="400" y="82" width="500" height="44" rx="5"/><text class="t-mono" x="414" y="109">dual numbers</text><text class="t-s" x="560" y="109">potentials and curvature, no derivative by hand</text></g>
+      <g><rect class="bx" x="400" y="143" width="500" height="44" rx="5"/><text class="t-mono" x="414" y="170">lanes of 4 or 8</text><text class="t-s" x="560" y="170">the same bits, several cells at once</text></g>
+      <g><rect class="bx" x="400" y="204" width="500" height="44" rx="5"/><text class="t-mono" x="414" y="231">single precision</text><text class="t-s" x="560" y="231">light, under a stated closure tolerance</text></g>
+      <g><rect class="bx" x="400" y="264" width="500" height="44" rx="5"/><text class="t-mono" x="414" y="291">intervals</text><text class="t-s" x="560" y="291">bounds carried; admissibility checked at load</text></g>
+    </svg>
+    </div>
+    <figcaption>Where Rust's generics meet the vision's rule that a paint is a constitutive description. The Python writes every derivative of the mixing energy by hand.</figcaption>
+  </figure>
+  <ul>
+    <li>Defining a material as a stored energy plus a convex dissipation, and deriving the rest, is an established framework (generalised standard materials; Onsager's principle in soft matter). <span class="tag">prior art</span></li>
+    <li>Production finite-element code adopted dual numbers for exactly this in 2018. On stable Rust the route is a dual-number crate over a scalar trait, or generating the code from a symbolic form at build time. Compiler-level differentiation is nightly-only with no stabilisation in sight. <span class="tag">prior art</span></li>
+    <li>Reactions need a dissipation that is convex but not quadratic, so the law to check is "convex and non-negative". <span class="tag">prior art</span></li>
+    <li><b>Spike 1, run on 16 November.</b> Potentials the compiler derived from the one definition agree with hand-written ones to 7.6e-15, and give the same bits one cell at a time, four at a time, in two builds and under two compilers. Lanes were not the obstacle. The cost is: 14.4 ns a cell by hand against 28 to 35 derived, so about twice, and forward derivation grows with the number of substances. <span class="tag m">measured</span></li>
+    <li><b>Then carried through, the same day (<code>crates/goo-law</code>).</b> The fifth kind of number does the work: run on symbols, the law records its own arithmetic, and that record is differentiated and written out as the kernel. Written kernels run at hand-written speed (9.7 ns a cell at three substances, 42.5 against 44.6 at eight), the curvature comes free (5.3 ns, where the Python writes a Hessian by hand), every kind of number gives the same bits, and for four real liquids the potentials are the Python engine's to 1.6e-15. Dual numbers stay as the truth each kernel is tested against. <span class="tag m">measured</span></li>
+    <li><b>Three things it taught.</b> Collapsing products to remove divisions made the kernel slower, because it destroyed sharing. Lanes written as plain arrays vectorised poorly; explicit AVX2 was needed, as the research warned. And <code>ln(q/h)</code> loses up to four of sixteen digits where a substance is nearly alone, which the Python does too; a logarithm-of-a-share primitive repairs it. <span class="tag m">measured</span></li>
+    <li><b>Not done.</b> What an absent substance's potential is (a decision about the physics), laws with branches, choosing lanes when the program starts, threads. <span class="tag o">opinion</span></li>
+    <li>No tool found certifies that a written law is admissible. Checking convexity, the lower bound and reciprocity once, when a substance is loaded, appears to be new ground. <span class="tag">inference</span></li>
+  </ul>
+</section>
+
+<section>
+  <span class="num">3 · IMPOSSIBLE IS AN INPUT</span>
+  <h2>A substance that breaks a law gets a defined, booked answer, never an error</h2>
+  <p>Physics already has a zoo of materials that break one admissibility law at a time, and repairs every one the same way: by enlarging the system with a supply. That is the vision's finite reservoir. The research suggested the reservoir does a second job, making the step well-posed. A spike on 17 November says it does not; the correction is below the drawing.</p>
+  <figure>
+    <div class="draw">
+    <svg viewBox="0 0 920 250" role="img" aria-label="Three cost curves against rate. A lawful convex dissipation has a minimum, so the step is defined. Negative friction is an inverted curve with no minimum, so the step is not defined. With a finite reservoir the curve rises again once the reservoir empties, so a minimum exists and the draw is booked as debt.">
+      <g class="ln-q"><path d="M40,40 V200 H270"/><path d="M335,40 V200 H565"/><path d="M630,40 V200 H860"/></g>
+      <text class="t-m" x="230" y="216">rate</text><text class="t-m" x="525" y="216">rate</text><text class="t-m" x="820" y="216">rate</text>
+      <text class="t-m" x="46" y="50">cost of the step</text>
+      <path class="ln" d="M60,60 Q155,300 250,60" style="stroke-width:2"/><circle class="f-ink" cx="155" cy="180" r="4"/>
+      <path class="ln-debt" d="M355,190 Q450,-70 545,190"/><path class="ln-debt" d="M545,190 l8,22" stroke-dasharray="3 3"/><path class="ln-debt" d="M355,190 l-8,22" stroke-dasharray="3 3"/>
+      <path class="ln-law" d="M645,60 C660,215 700,215 745,95 C790,215 830,215 845,60"/><circle class="f-law" cx="683" cy="172" r="4"/><circle class="f-law" cx="807" cy="172" r="4"/>
+      <text class="t-h" x="40" y="24">Lawful: convex</text><text class="t-h" x="335" y="24">Negative friction</text><text class="t-h" x="630" y="24">With a finite reservoir</text>
+      <text class="t-s" x="40" y="238">a minimum exists: the step is defined</text>
+      <text class="t-debt" x="335" y="238">no minimum: the step is not defined at all</text>
+      <text class="t-law" x="630" y="238">bounded again; the draw is booked as debt</text>
+    </svg>
+    </div>
+    <figcaption>The argument as inferred from the literature: a dissipation that is not convex leaves the minimisation with no answer until something finite bounds it. <span class="tag">inference</span> <b>Measured since, and too optimistic:</b> the reservoir bounds the energy and makes the debt exact, but it does not make the motion well-posed.</figcaption>
+  </figure>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>A film on a 10° tilt (<code>spikes/impossible.rs</code>) <span class="tag m">measured</span></th><th class="n">256 cells</th><th class="n">512</th><th class="n">1024</th><th>Reading</th></tr></thead>
+    <tbody>
+      <tr><td>Lawful: rise of the centre of mass at 400 s</td><td class="n">−3.32 mm</td><td class="n">−3.35</td><td class="n">−3.35</td><td>The same on every grid.</td></tr>
+      <tr><td>Negative viscosity, paid from a reservoir</td><td class="n">+2.70 mm</td><td class="n">+0.70</td><td class="n">+0.20</td><td>A different answer on every grid: it un-levels as well as climbs, and breaks into spikes. The debt still equals the energy gained to 1e-12.</td></tr>
+      <tr><td>Ordinary friction plus a motor against the slope, paid from the reservoir: peak rise</td><td class="n">+1.173 mm</td><td class="n">+1.168</td><td class="n">+1.167</td><td>Smooth and the same on every grid. It climbs 1.17 mm of the 3.06 its reservoir could lift it, then is ordinary paint and runs back down.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><b>What that changes.</b> Breaking the second law is not the same as flipping a sign. Negative viscosity reverses the response that smooths short lengths, which is diffusion run backwards, and no budget repairs that. Real active matter keeps its friction positive and adds a motor, and that form works here. So an impossible substance needs a condition of its own: what it reverses must not be the smoothing response. The library's <code>negative_friction</code> fails it. <span class="tag o">opinion</span>, from one-dimensional runs with gravity only.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Kind</th><th>Examples from real physics</th><th>What breaks</th><th>What the engine owes it</th></tr></thead>
+    <tbody>
+      <tr><td><b class="debt">Billed</b></td><td>Optical gain; negative friction; active stress; mass from nothing</td><td>Passivity, or convex dissipation, or conservation</td><td>A draw from the substance's reservoir, entered as debt. Gain must saturate inside the light solve: unsaturated, it is not even a causal response.</td></tr>
+      <tr><td><b>Flagged</b></td><td>Odd viscosity; non-reciprocal response</td><td>Reciprocity, at no energy cost</td><td>A flag on every picture it appears in. There is nothing to bill.</td></tr>
+      <tr><td><b>Undefined</b></td><td>A medium whose properties change in time</td><td>The check itself presumes time-invariance</td><td>A stated "not checked", never a silent pass.</td></tr>
+      <tr><td><b class="law">Possible after all</b></td><td>Negative index; hyperbolic; near-zero permittivity; auxetics</td><td>Nothing</td><td>Nothing. Strange and lawful.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li>The classes and their accounting are from a table of fourteen in the research notes; the classic papers in it were cited from memory and need re-checking before anyone quotes them. <span class="tag">prior art</span></li>
+    <li>If a dielectric function is stored as poles and residues, "is it passive?" becomes a standard eigenvalue test that also says which bands fail, and the failing part is a natural measure of optical debt. <span class="tag">inference</span></li>
+    <li>No simulator found treats a broken law as a design object with accounts. <span class="tag">inference</span></li>
+    <li>What this asks of the numerics: every kernel is total, a NaN is a bug and never a result, and the solver may not assume the properties only lawful materials have. <span class="tag o">opinion</span></li>
+  </ul>
+</section>
+
+<section>
+  <span class="num">4 · ONLY THROUGH SIMULATION</span>
+  <h2>Make "no way to change the world except a law or a booked act" a property of the types</h2>
+  <ul>
+    <li><b>State is private to the laws.</b> No function anywhere takes the world and writes an amount or a colour. A shortcut does not break a rule; it does not compile. <span class="tag o">opinion</span></li>
+    <li><b>A tool is a body with ports.</b> This is the port-Hamiltonian idea: a port is a pair whose product is power, and connecting lawful parts gives a lawful whole. A recent synthesis adds the second law and reciprocity by structure. No Rust implementation of any of it was found. <span class="tag">prior art</span></li>
+    <li><b>An observer holds a snapshot.</b> It cannot load the world because it has nothing to write to.</li>
+    <li><b>The journal enforces it.</b> A write that bypasses a port shows up as a replay that no longer matches its digest, so the commitment is a test and not a convention. <span class="tag">inference</span></li>
+    <li><b>Nobody found states our rule.</b> The famous everything-is-simulated games simulate inside the world and author at the boundary. Their warning is worth keeping: honest processes too slow or subtle to see cost effort for no perceived return, so lawful effects must act on a painter's time scale. <span class="tag">prior art</span></li>
+  </ul>
+</section>
+
+<section>
+  <span class="num">5 · THE GRAIN</span>
+  <h2>The tile is the unit of memory, work, sharing and identity</h2>
+  <figure>
+    <div class="draw">
+    <svg viewBox="0 0 920 380" role="img" aria-label="A world is a table of pointers to immutable 64 by 64 tiles. A step writes only the tiles that change and shares the rest. A look's snapshot and a drawing's fork are further tables over the same tiles. Inside a tile there are dense planes only for the substances present, with its sums and digest kept beside them.">
+      <defs><marker id="a4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="f-ink"/></marker></defs>
+      <text class="t-h" x="30" y="34">world, step n</text><text class="t-h" x="210" y="34">world, step n + 1</text>
+      <g class="ln-q"><rect x="30" y="48" width="120" height="90"/><path d="M60,48 v90 M90,48 v90 M120,48 v90 M30,78 h120 M30,108 h120"/></g>
+      <g class="ln-q"><rect x="210" y="48" width="120" height="90"/><path d="M240,48 v90 M270,48 v90 M300,48 v90 M210,78 h120 M210,108 h120"/></g>
+      <rect class="f-law" x="241" y="79" width="28" height="28"/><rect class="f-law" x="271" y="79" width="28" height="28"/><rect class="f-law" x="271" y="109" width="28" height="28"/>
+      <path class="ln" d="M154,93 H206" marker-end="url(#a4)"/><text class="t-m" x="163" y="85">step</text>
+      <text class="t-law" x="210" y="158">3 tiles written new</text><text class="t-m" x="210" y="175">9 are the same tiles</text>
+      <text class="t-h" x="30" y="226">a look's snapshot</text><text class="t-h" x="210" y="226">a drawing's fork</text>
+      <g class="ln-q"><rect x="30" y="240" width="120" height="90"/><path d="M60,240 v90 M90,240 v90 M120,240 v90 M30,270 h120 M30,300 h120"/></g>
+      <g class="ln-q"><rect x="210" y="240" width="120" height="90"/><path d="M240,240 v90 M270,240 v90 M300,240 v90 M210,270 h120 M210,300 h120"/></g>
+      <rect class="f-debt" x="211" y="241" width="28" height="28"/><rect class="f-debt" x="241" y="241" width="28" height="28"/>
+      <text class="t-m" x="30" y="350">step n, held while</text><text class="t-m" x="30" y="366">the world steps on</text>
+      <text class="t-debt" x="210" y="350">its own 2 tiles; the</text><text class="t-debt" x="210" y="366">background is shared</text>
+      <path class="ln-q" d="M370,30 V360" stroke-dasharray="3 4"/>
+      <text class="t-h" x="410" y="34">inside one tile</text>
+      <rect class="bx" x="410" y="48" width="130" height="130"/><text class="t-s" x="424" y="108">64 × 64 cells</text><text class="t-m" x="424" y="126">32 KB a plane</text>
+      <path class="ln" d="M544,113 H596" marker-end="url(#a4)"/>
+      <g><rect class="bx-law" x="600" y="48" width="200" height="26"/><text class="t-s" x="612" y="66">water</text><rect class="bx-law" x="600" y="82" width="200" height="26"/><text class="t-s" x="612" y="100">gum arabic</text><rect class="bx-law" x="600" y="116" width="200" height="26"/><text class="t-s" x="612" y="134">rutile</text><rect class="bx-law" x="600" y="150" width="200" height="26"/><text class="t-s" x="612" y="168">ultramarine</text></g>
+      <text class="t-m" x="812" y="100">dense planes,</text><text class="t-m" x="812" y="116">only for what</text><text class="t-m" x="812" y="132">is present</text>
+      <text class="t-s" x="410" y="222">present here: 4 of 11</text>
+      <g><rect class="f-law" x="410" y="232" width="18" height="18"/><rect class="f-law" x="432" y="232" width="18" height="18"/><rect class="f-law" x="454" y="232" width="18" height="18"/><rect class="bx" x="476" y="232" width="18" height="18"/><rect class="f-law" x="498" y="232" width="18" height="18"/><rect class="bx" x="520" y="232" width="18" height="18"/><rect class="bx" x="542" y="232" width="18" height="18"/><rect class="bx" x="564" y="232" width="18" height="18"/><rect class="bx" x="586" y="232" width="18" height="18"/><rect class="bx" x="608" y="232" width="18" height="18"/><rect class="bx" x="630" y="232" width="18" height="18"/></g>
+      <rect class="bx" x="410" y="282" width="150" height="40" rx="4"/><text class="t-s" x="422" y="307">its sums, for the ledger</text>
+      <rect class="bx" x="576" y="282" width="150" height="40" rx="4"/><text class="t-s" x="588" y="307">its digest, for replay</text>
+      <text class="t-m" x="410" y="350">computed once, when the tile is made; a total is a fixed tree over tiles</text>
+    </svg>
+    </div>
+    <figcaption>One decision that the Python needs separate machinery for each time: rest (an unchanged tile is the same tile), all-or-nothing steps, forks, shared film backgrounds, looking while painting, and ledgers that cost only what changed.</figcaption>
+  </figure>
+  <ul>
+    <li>On the full-size Nocturne a tile of a film holds 4.0 of the 11 substances on average, the same as a single cell; 54% of film-tiles are empty; tile planes take 98 MB against 594 MB dense. Sparsity can live at the tile with dense planes inside. <span class="tag m">measured</span></li>
+    <li>Every paint program that publishes its internals uses tiles like this, mostly 64 × 64, with undo as a table of old tiles. Ours is that design with mutation removed, which removes its locking. <span class="tag">prior art</span></li>
+    <li><b>The warning:</b> one study measured stencils on blocks at about 5% of dense-array speed when neighbours were looked up per cell, about 50% with offset arithmetic, and about 70% when resolved once per block. Resolve a tile's neighbours once, or copy it with a one-cell border. <span class="tag">prior art</span></li>
+    <li><b>Measured here (<code>spikes/tiles.rs</code>, a stand-in for flow's operator and smoother, on a busy machine).</b> Looking a neighbour up per cell costs 15 to 20 times a flat array; finding a tile's neighbours once costs 1.25 to 1.6 times on one thread and about nothing on eight, where memory is the limit; padded copies cost twice. A smoother half-sweep on immutable tiles costs 1.6 times the classic in-place flat sweep on one thread and the same on eight. Every layout gave the same bits. <span class="tag m">measured</span></li>
+    <li><b>What that decides.</b> Tiles stay as the unit of state. On one thread, flow should gather into its own arrays, cycle there and publish back (about 1.1 times flat, against 1.6 for sweeping tiles directly); with all cores either way costs the same. And the smoother must not be left to the compiler: the build for this CPU made it twice slower. <span class="tag o">opinion</span></li>
+    <li>Immutable simulation tiles with per-tile presence were not found anywhere. <span class="tag">inference</span></li>
+    <li>Fusing work on a tile in cache is worth between 1.3 and 4 times by the published figures, not an order of magnitude. The larger gains are work never done. <span class="tag">inference</span></li>
+  </ul>
+</section>
+
+<section>
+  <span class="num">6 · THE ARITHMETIC IS PART OF THE IDENTITY</span>
+  <h2>Own the functions, fix the shape of every sum, and version the bits</h2>
+  <ul>
+    <li><b>Our own elementary functions.</b> A logarithm written without branches or library calls ran at 1.89 ns a cell against the system's 4.12, with one digest across three builds and within one unit in the last place. <span class="tag m">measured</span> No stable-Rust crate offers this for <code>exp</code> and <code>ln</code>; a correctly rounded scalar library is the test oracle. <span class="tag">prior art</span></li>
+    <li><b>Explicit lanes behind one trait, chosen once per tile.</b> I first proposed leaning on the compiler to vectorise. The surveyed authors call that unreliable, and every exemplary library uses explicit lanes behind a small safe surface. I have changed my position. <span class="tag">prior art</span></li>
+    <li><b>Lane width may change only how many cells are done at once.</b> That keeps bits for per-cell work. Sums are the exception: each gets a fixed tree whose shape depends on the grid and never on threads, or exact summation at under twice the cost where a total must survive a change of tiling. <span class="tag">prior art</span></li>
+    <li><b>The price.</b> Once the functions are ours, their exact bits, the shape of the sums and the stencil are one contract. A version of goo is a version of its arithmetic. Others who depend on replay say plainly that a recording only replays on the build that made it. <span class="tag">prior art</span></li>
+    <li>Shipping physics engines that do all this report a cost of about 8%, or none noticeable, and check a state digest across architectures on every change. <span class="tag">prior art</span></li>
+  </ul>
+</section>
+
+<section>
+  <span class="num">7 · SING IS A NUMBER</span>
+  <h2>The language is the small factor; owning the structure is the large one</h2>
+  <div class="bars">
+    <span>Same loop, Rust against numba <span class="tag m">measured</span></span><span class="track"><i style="width:7.3%"></i></span><span class="v">1.4×</span>
+    <span>Lanes on our own logarithm <span class="tag m">measured</span></span><span class="track"><i style="width:17.1%"></i></span><span class="v">2.2×</span>
+    <span>Cores, once the work is arithmetic <span class="tag m">measured</span></span><span class="track"><i style="width:40.3%"></i></span><span class="v">6.4×</span>
+    <span>A NumPy program ported line for line <span class="tag">prior art</span></span><span class="track"><i class="pa" style="width:54.8%"></i></span><span class="v">12.5×</span>
+    <span>Classic's kernel, active cells only <span class="tag m">measured</span></span><span class="track"><i style="width:63.6%"></i></span><span class="v">10–35×</span>
+    <span>Our step against its own cost model <span class="tag">estimate</span></span><span class="track"><i class="est" style="width:65%"></i></span><span class="v">about 20×</span>
+    <span>The same NumPy program, redesigned <span class="tag">prior art</span></span><span class="track"><i class="pa" style="width:100%"></i></span><span class="v">101×</span>
+    <span class="axis"><span>1×</span><span>10×</span><span>100×</span></span>
+  </div>
+  <p class="muted">Bars are on a logarithmic scale. The 10–35× bar is drawn at its midpoint in that scale.</p>
+  <p>So the maxim is not about tuning. It is about not writing NumPy in Rust: no pass over the whole panel per operation, no array per intermediate, no masks over everything, no dense planes for absent substances, no black-box solver, no derivative by hand. And it commits us to a measurable meaning of "sing": every kernel has a bound from what this machine can do, and reports how far it is from it.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>This Mac's limits <span class="tag m">measured</span></th><th class="n">Value</th><th>What it bounds</th></tr></thead>
+    <tbody>
+      <tr><td>Memory traffic, one thread</td><td class="n">17.9 GB/s</td><td>Any pass over data that is not in cache</td></tr>
+      <tr><td>Memory traffic, all threads</td><td class="n">about 29 GB/s</td><td>The same in parallel: only 1.6 times more</td></tr>
+      <tr><td>Four transcendentals a cell, one thread</td><td class="n">15.3 ns</td><td>Per-cell arithmetic through the system's functions</td></tr>
+      <tr><td>The same on 16 threads</td><td class="n">2.4 ns</td><td>What cores give arithmetic: 6.4 times</td></tr>
+      <tr><td>The present Python step</td><td class="n">11,000 ns a cell</td><td>Where we start</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Wall time is too noisy to gate on, so the established practice is two tiers: counts of instructions and allocations that must not regress, and wall time on a named machine recorded beside its load. The build service already does the second; it needs the first. <span class="tag">prior art</span></p>
+</section>
+
+<section>
+  <span class="num">8 · FLOW AND LIGHT</span>
+  <h2>The solver plan is the mainstream one; the light model is nobody's</h2>
+  <div class="cols">
+    <div>
+      <h3>Flow</h3>
+      <ul>
+        <li>Splitting the fourth-order film equation into two coupled second-order ones and smoothing them together in a multigrid is the standard approach, with convergence reported independent of resolution. <span class="tag">prior art</span></li>
+        <li><b>A conflict to settle:</b> drops spread as diamonds because the 5-point stencil is biased along the axes. Isotropic forms exist, but a 9-point stencil breaks the two-colour ordering that makes the smoother independent of threads. <span class="tag">prior art</span></li>
+        <li>A 2018 thin-film method needs no global solve: pairwise exchanges between cells, clamped so none gives more than it holds, with conservation and energy decrease guaranteed at any step. It is the same family as "conservative form through a limiter". <span class="tag">prior art</span></li>
+        <li>No Rust multigrid or stencil crate was found. We write it.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Light</h3>
+      <ul>
+        <li>No system found combines a lubrication film, conservative transport of several substances and a spectral multi-layer light solve, and no shipping product documents a spectral model. Nearly all reduce colour to three channels. <span class="tag">prior art</span></li>
+        <li>The closest ancestor used 8 wavelengths chosen by quadrature, reported as nearly identical to 101, and cached the composite of the dry layers. Both are leads for the cost of a look. <span class="tag">prior art</span></li>
+        <li>Double precision on Apple GPUs is not available through the portable route. Matter and ledgers stay on the CPU; only light in single precision could move later. <span class="tag">prior art</span></li>
+        <li>The app framework uploads a picture whole, as 8-bit, on every change. A continuously changing picture needs a deliberate design. <span class="tag">prior art</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="num">8b · HOST AND CLIENT</span>
+  <h2>The world runs on the NVIDIA server; the Mac is a window onto it</h2>
+  <p>Decided by Vera on 16 November: goo may live on the NVIDIA machine as a host, with us as its client. The boundary already exists in the design: journal acts go in, receipts and pictures come out.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>What</th><th>Precision</th><th>Where</th><th>Why it is safe there</th></tr></thead>
+    <tbody>
+      <tr><td>Amounts, forces between cells, applying a flux, every ledger</td><td><b class="law">double</b></td><td>the authority</td><td>Single precision loses a force entirely at one part in a hundred million between neighbours. <span class="tag m">measured</span></td></tr>
+      <tr><td>The flow solver's proposal; lagged coefficients</td><td>single</td><td>a GPU</td><td>Any feasible proposed flux plus a line search is a lawful step; accuracy decides how good, not whether. <span class="tag">inference</span> from the branch's own plan</td></tr>
+      <tr><td>Light</td><td>single</td><td>a GPU</td><td>Under a stated closure tolerance per cell.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li>Single precision is worth about 2 times on this Mac's CPU: 2.2 on arithmetic, 1.8 on memory traffic. <span class="tag m">measured</span></li>
+    <li>This Mac's own graphics (AMD, through Metal) offer single precision only. On NVIDIA under Linux, doubles are available to shaders through Vulkan. <span class="tag">prior art</span></li>
+    <li><b>The catch I had glossed over.</b> A single-precision proposal cannot make a step unlawful, but the result still depends on the proposal's bits. Replay is then exact only on the same device and driver, unless the proposal is made reproducible or the authority recomputes it. This bears on what a journal promises. <span class="tag o">opinion</span></li>
+    <li><b>Unknown until the host is surveyed:</b> its cores, memory, card and drivers. The branch's plan describes its measuring machine as two slow cores and 7 GB. If that is the host's processor side, the doubles belong on its GPU as well, not on its CPU.</li>
+    <li>The same engine should still run whole on the Mac's CPU, slower, as the reference and for small sheets. <span class="tag o">opinion</span></li>
+  </ul>
+</section>
+
+<section>
+  <span class="num">9 · BORROWED AND UNOCCUPIED</span>
+  <h2>Borrow the theory and the discipline; expect to write the engine</h2>
+  <div class="cols">
+    <div>
+      <h3>Lean on</h3>
+      <ul>
+        <li>Standard-material and port theory for what a substance and a tool are</li>
+        <li>Minimising-movement and discrete-gradient time steps</li>
+        <li>Passivity tests from circuit modelling; mixture bounds from composite theory</li>
+        <li>Pigment optics from refractive index through scattering</li>
+        <li>Tile stores in paint programs; replay discipline from games and databases</li>
+        <li>Determinism practice from shipping physics engines</li>
+        <li>Stable crates for dual numbers, lanes, exact sums and digests</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ground that appears empty</h3>
+      <ul>
+        <li>Broken laws as design objects with a booked, finite reservoir</li>
+        <li>Certifying a substance's admissibility when it is loaded</li>
+        <li>Pigments derived end to end from the dielectric function, and fantastical ones</li>
+        <li>Vectorised <code>exp</code> and <code>ln</code> with identical bits on stable Rust</li>
+        <li>A Rust multigrid, and one that is bit-identical across threads</li>
+        <li>Immutable tiles with per-tile presence</li>
+        <li>A paint program with journaled, bit-identical replay</li>
+      </ul>
+      <p class="muted">"Empty" means absent from the searches run, some of them few. The report calls this list the product.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="num">10 · SETTLE BY MEASUREMENT FIRST</span>
+  <h2>Eight spikes, each a number, each thrown away</h2>
+  <div class="spikes">
+    <div><h3>One definition, in lanes <span class="tag m">settled for liquids</span></h3><p>The law writes its own kernels at hand-written speed, tested against exact derivatives and against the Python. Still open: absent substances, the particle part with its branch, lanes chosen at start-up.</p></div>
+    <div><h3>An impossible step <span class="tag m">first pass done</span></h3><p>Defined, finite and booked exactly, yes. Well-posed, no: negative viscosity gives a different answer on every grid. Friction plus a paid motor converges. Still to do: capillarity, two dimensions, and the same question for optical gain.</p></div>
+    <div><h3>Tiles against a stencil <span class="tag m">first pass done</span></h3><p>Tiles cost stencil work 1.25 to 1.6 times on one thread and nothing measurable on eight. Still to measure: flow's real two-unknown smoother, coarse levels, other tile sizes, and the two colours stored apart.</p></div>
+    <div><h3>Our functions' edges</h3><p><code>exp</code>, <code>ln_1p</code>, <code>exp_m1</code> with defined answers at zero and infinity, their error against a correctly rounded oracle, and one digest on Apple Silicon.</p></div>
+    <div><h3>The isotropic stencil</h3><p>Do the diamonds go, and does the 9-point form belong in the smoother or only in the residual?</p></div>
+    <div><h3>Worlds times tiles</h3><p>Many drawings stepping at once without the nested-pool trap, and the overhead on a six-tile sheet.</p></div>
+    <div><h3>The picture path</h3><p>What the app does under a picture replaced continuously, and what that costs in memory. With a host, also what it costs to send only the tiles that changed.</p></div>
+    <div><h3>A proposal in single precision</h3><p>The flow solver's proposal in single against double, on the CPU first and then on the host's card: how much extra numerical dissipation is booked, and whether two runs give the same bits.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="num">11 · YOURS TO DECIDE</span>
+  <h2>Three questions the evidence does not answer</h2>
+  <ul>
+    <li><b>What a journal promises across versions.</b> Pin: ship old arithmetic so old sessions replay exactly. Or checkpoint: keep states so an old session stays a picture when it no longer re-simulates identically. I lean to checkpoint, with the version in every journal. With a GPU proposing, the device and driver join the version.</li>
+    <li><b>Fused multiply-add, once and for all.</b> Never, which runs anywhere. Or always, which is a little faster and requires hardware that has it. Changing later changes every result.</li>
+    <li><b>Which impossibilities come first.</b> Gain is the one already in a picture (the Nocturne's lamps). Negative friction is the one that tests the mathematics hardest.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="num">12 · WHERE THIS IS MOST LIKELY WRONG</span>
+  <ul>
+    <li><b>One definition may not stay fast.</b> If dual numbers fight the lanes, the single source becomes a generator, which is less direct.</li>
+    <li><b>Tiles may cost more than they save around the flow solve.</b> Then flow works on its own arrays and only publishes into tiles.</li>
+    <li><b>The reservoir argument was an inference, and the first measurement cut it down.</b> A reservoir accounts and bounds; it does not make a sign-flipped law well-posed. No published scheme gives exact ledgers for non-quadratic dissipation with reactions and open ports together.</li>
+    <li><b>A million double-precision cells at interactive rates on a CPU is ambitious</b> against every published interactive paint system, all of which use a GPU at lower precision.</li>
+    <li><b>Much of the prior art was read through summaries.</b> The report grades every claim; quotes need checking before they are repeated.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>Behind this page: the research report at <code>/Users/vera/dev/goo-next/out/research/reports/Rust prior art for goo.md</code> with its six sets of notes beside it; our measurements in <code>/Users/vera/dev/goo-next/docs/RUST-BRIEF.md</code>; the first draft of this position in <code>docs/RUST-SYSTEM.md</code>, which this replaces.</span>
+  <span>What exists in code: the build service (<code>xtask/</code>), kept. The core crate is a sketch written before any of this and should not be built on.</span>
+</footer>
+</div>

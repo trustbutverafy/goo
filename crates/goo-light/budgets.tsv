@@ -1,0 +1,13 @@
+# name  threads  ns per cell and band at most, on the Intel i9-9880H Mac, built for that CPU (about 1.5 times what was measured)
+# Light's arithmetic four cells at a time (AVX2): a paint's modes, a slab from them, a product of two layers, with 1, 4 and 8
+# diffuse directions. Measured 2026-11-17 on a busy machine (load 4): one direction 7, 21, 6.5; four 465, 189, 125; eight
+# 2,441, 954, 981. One cell at a time: 12, 74, 21; 1,377, 457, 155; 7,565, 3,085, 1,130. The same bits either way.
+light-modes-1   1   10
+light-slab-1    1   32
+light-star-1    1   10
+light-modes-4   1   700
+light-slab-4    1   285
+light-star-4    1   190
+light-modes-8   1   3700
+light-slab-8    1   1450
+light-star-8    1   1500

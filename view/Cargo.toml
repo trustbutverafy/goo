@@ -1,0 +1,35 @@
+[package]
+name = "goo-view"
+version = "0.0.1"
+edition = "2021"
+description = "A window onto goo's Rust core: watch its steps run."
+license = "MIT"
+
+# A leaf, outside the core's workspace: nothing in the core knows about windows, and the build service's quick
+# checks do not have to compile a user interface.
+[workspace]
+
+[[bin]]
+name = "goo-view"
+path = "src/main.rs"
+
+[dependencies]
+goo-core = { path = "../crates/goo-core" }
+goo-law = { path = "../crates/goo-law" }
+goo-light = { path = "../crates/goo-light" }
+goo-substance = { path = "../crates/goo-substance" }
+goo-world = { path = "../crates/goo-world" }
+# Zed's GPUI, pinned as the studio app on main pins it.
+gpui = { package = "gpui-pre", version = "=0.3.6", default-features = false, features = ["font-kit"] }
+# `runtime_shaders`: this Mac has only the Command Line Tools (no `metal` compiler).
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.6", features = ["font-kit", "runtime_shaders"] }
+# a picture for the window: GPUI takes an `image` frame
+image = { version = "0.25", default-features = false, features = ["png"] }
+smallvec = "1"
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+debug = false
