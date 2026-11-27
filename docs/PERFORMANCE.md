@@ -750,3 +750,16 @@ the report) and in fewer map calls per step (the substeps re-evaluate at states 
 
 The plan's 1.5 s needs the world's per-cell numpy fused into kernels as well, and fewer map evaluations per step.
 Not done.
+
+## 10. Living paint's budget (2026-11-27)
+
+`bench/living_step.py` and `docs/LIVING.md` §4. A reacting, demixing film is wet and distinct in every cell, so
+nothing of §3 (activity, rest, identical cells solved once) helps it, and its cell is set by its interface (0.05 mm
+for an interface 0.1 mm wide), not by the panel. Measured through the journal on such a film without the reaction or
+the interface term: 0.054 s a step at 1,024 cells to 1.37 s at 16,384, cost ~ cells^1.16; at 9,216 cells the flow
+substep is 64 % of the step (its sparse factorisations 50 %), diffusion 31 %, the local step 4 %. A picture takes about
+5,000 steps: 2 cm square (160,000 cells) is about a day at that cost, extended by the power law. A toy step of the
+same physics with one FFT solve, which conserves matter and proves no energy inequality, costs 4 ms at 65,536 cells:
+a minute for the same picture. Stage 3 (multigrid flow) is therefore on the path of any living picture, and after
+it the diffusion substep's Newton solves are; the `iterative` solver is slower than `exact` on this film
+(`docs/NEGATIVE.md`).

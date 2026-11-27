@@ -23,6 +23,19 @@ line if known; and where it stands (open, with the checkpoint or stage that owes
   the rule. It matters to living paint because a pigment that demixes must be a liquid (a particle has no concave
   mixing term, `docs/SUBSTANCES.md` §3a), and a film rich in it would never retire.
 
+### 2. The iterative solver is slower than the exact one on a film active in every cell
+
+- **Expected.** SPEC §3's `iterative` solver exists so that large panels need no factorisation; on a wet, uneven film
+  it should cost less than `exact`, or at least scale better.
+- **Measured** (2026-11-27, `bench/living_step.py` `goo_step_cost`, a flooded gum-water paint with a second sprayed
+  over it on a sealed ground, 20 s of world time): `exact` 0.054, 0.119 and 0.256 s a step at 1,024, 2,304 and 4,096
+  cells; `iterative` 0.217, 0.807 and 2.23 s a step. Four to nine times slower, and growing faster with the panel.
+  Five sizes up to 16,384 cells took `exact` 100 s in all; `iterative` had not finished them after 10 minutes, when it was stopped.
+- **Cause.** Not looked for. `docs/DYNAMICS.md` §9a says a solve that misses its tolerance within its budget is
+  factorised instead and counted as a fallback; the receipts' fallback counts were not read.
+- **Stands.** Open, with the performance owner. A session cannot choose its solver, so the journal always runs
+  `exact`.
+
 ## Recorded elsewhere, before this file existed
 
 - `docs/SUBSTANCES.md` §6: under SPEC §4.2 as written no particle substance in the library is real.
