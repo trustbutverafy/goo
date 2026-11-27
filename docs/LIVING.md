@@ -8,7 +8,7 @@ nothing says goo models any organism.
 It is built in the Rust goo and nowhere else (`docs/RUST.md`). The Python is a feature reference: it is read to see
 what a law was meant to do, never run as an oracle and never extended. This file is the plan and the record.
 
-Status (2026-11-27): **R0 is open. Nothing of living paint is built in Rust.**
+Status (2026-11-27): **R0 is in, awaiting acceptance. Nothing of living paint is built in Rust.**
 
 ## 1. What the Rust has, and what living paint needs of it
 
@@ -70,6 +70,38 @@ The obligations V1 to V9 are in `SPEC.md` §6. That contract was written for the
 the Rust (`docs/RUST.md`); its clauses for living paint say what must be true and stand as they are, except that
 "bit-identical to goo before the work" (V1) now means: a panel with no living substance on it steps to the same
 bits with these laws present as without them.
+
+### R0: the ground
+
+`crates/goo-sheet` writes a sheet: one HTML file holding its pictures (PNGs written by hand, in base 64), its
+charts and its tables, from the standard library alone. `crates/goo-living` holds each checkpoint's program:
+
+```sh
+cargo run --release -p goo-living --bin r00     # out/living/r00.html, and its looks as PNG files beside it
+```
+
+The sheet is `docs/living/r00.png` (the page as a browser draws it). It shows the window's seventh scene without a
+window: a red earth wash on paper with thicker strokes and a ring of white, drying at half humidity, on 192 x 192
+cells of 0.25 mm. Measured 2026-11-27 on this branch at `10ed6b8`, on four threads of a shared Linux machine:
+
+```text
+the camera's readings       the wash 175 147 146 as laid, 171 143 140 dry; a stroke 90 59 53, then 83 62 60; the ring
+                            249 250 251, then 247 249 250: the window's own check prints the same numbers
+the water                   1.24 % of what was laid is left after 900 s; at 240 s the wash holds 15 % water and the
+                            strokes 87 %
+everything else             gum arabic, rutile and hematite each changed by under 6e-15 of itself
+a step                      11 ms: 300 ns a cell (exchange, then diffusion), none of 450 shortened
+a look                      6 ms as laid (343 cells worked), 174 ms dry (13,392)
+the bits                    the same on one thread and on four
+the build service           cargo xtask ci passes here; three benchmarks ran over budgets set on another machine, on a
+                            busy one, and were noted, not failed
+```
+
+The first draft of this sheet said under its second look that the thin wash had dried, at 120 s. The map beside it
+showed it had not. Every caption is now worked from the cells it describes.
+
+One thing is still open at R0: the Rust has no journal, so a checkpoint's recipe is a Rust program. Whether the
+journal comes before the picture (R10) is the lead's to say.
 
 ## 3. Decisions the plan stands on
 

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/goo-core", "crates/goo-law", "crates/goo-world", "crates/goo-substance", "crates/goo-light", "xtask"]
+members = ["crates/goo-core", "crates/goo-law", "crates/goo-world", "crates/goo-substance", "crates/goo-light", "crates/goo-sheet", "crates/goo-living", "xtask"]
 
 [workspace.package]
 edition = "2021"

@@ -1,0 +1,7 @@
+[package]
+name = "goo-sheet"
+version = "0.0.1"
+description = "A sheet of pictures, charts and tables written to one file, from nothing but the standard library: how goo shows what a step of work did."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true

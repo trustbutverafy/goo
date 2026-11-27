@@ -18,6 +18,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "goo-living"
+version = "0.0.1"
+dependencies = [
+ "goo-core",
+ "goo-light",
+ "goo-sheet",
+ "goo-substance",
+ "goo-world",
+]
+
+[[package]]
+name = "goo-sheet"
+version = "0.0.1"
+
+[[package]]
 name = "goo-substance"
 version = "0.0.1"
 dependencies = [

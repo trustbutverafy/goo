@@ -1,0 +1,14 @@
+[package]
+name = "goo-living"
+version = "0.0.1"
+description = "Living paint's checkpoints: the programs that run a piece of goo and write the sheet a person judges it by (docs/LIVING.md)."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+goo-core = { path = "../goo-core" }
+goo-light = { path = "../goo-light" }
+goo-sheet = { path = "../goo-sheet" }
+goo-substance = { path = "../goo-substance" }
+goo-world = { path = "../goo-world" }
