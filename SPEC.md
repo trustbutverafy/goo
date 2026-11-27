@@ -307,30 +307,28 @@ under the laws above (`docs/LIVING.md`), and no code may know that a substance i
 obligations, each a test:
 
 ```text
-L1  zero           with no living substance present and no reaction declaring an order, every array and every receipt is
+V1  zero           with no living substance present and no reaction declaring an order, every array and every receipt is
                    bit-identical to goo before the work: the recorded baseline (docs/living/baseline.json), re-recorded
                    only where a law that every substance gained changes a scene, with the cause written beside it
-L2  no generation  a film holding food and no body never holds body: exactly zero, for any dt and dx
-L3  closed world   a living film over a finite underpainting, with no ports and a sealed atmosphere: mass moves only by
+V2  no generation  a film holding food and no body never holds body: exactly zero, for any dt and dx
+V3  closed world   a living film over a finite underpainting, with no ports and a sealed atmosphere: mass moves only by
                    stoichiometry, F only falls, and transport, growth, decay and dissolution each dissipate a
                    non-negative amount computed from its own flux and force
-L4  threshold      with food level with waste nothing moves (O4); otherwise body spread below a threshold decays and
+V4  threshold      with food level with waste nothing moves (O4); otherwise body spread below a threshold decays and
                    above it grows, and the threshold agrees with the one derived from the descriptions within a stated factor
-L5  one size       seeds differing tenfold in mass settle to one drop within 1 %, and the matter ledger shows its body
+V5  one size       seeds differing tenfold in mass settle to one drop within 1 %, and the matter ledger shows its body
                    replaced in a stated time while its size holds
-L6  refinement     the steady drop's radius and the spacing of dots on a uniform feed, in metres, converge in dx and dt
+V6  refinement     the steady drop's radius and the spacing of dots on a uniform feed, in metres, converge in dx and dt
                    at a stated order
-L7  fixing         a living film dried by the air and retired is bit-identical over any wait; a film held by a privileged
+V7  fixing         a living film dried by the air and retired is bit-identical over any wait; a film held by a privileged
                    clock and released continues exactly as a fork that was never held; scaling the clock rescales time
                    for reactions as for everything else
-L8  waking         water flooded over a retired living film brings it back through dissolution, and growth resumes;
+V8  waking         water flooded over a retired living film brings it back through dissolution, and growth resumes;
                    matter and energy close across retirement and return
-L9  drying         a soup below threshold when wet is dried at three stated rates; the test records whether it ignites,
+V9  drying         a soup below threshold when wet is dried at three stated rates; the test records whether it ignites,
                    by what mechanism, and how far a dried-and-woken history departs from one never dried. Either
                    answer passes; an unrecorded one does not
 ```
-
-These are not the rungs L0 to L6 of the vision's ladder (§12).
 
 ## 7. Light
 
@@ -456,9 +454,9 @@ K4  the lab and observers                                                    bui
     owed: the observer's fit is unverified and the daylight is a 6504 K blackbody; no gain saturation; no coalescence
     term for latex; known wrong results are listed in docs/LAB.md §8
 K5  reactions in the step with orders and an encounter limit; glass as a property of the mixture; interfaces between
-    demixing liquids; living paint (§6, L1 to L9)                              contract only. Checkpoint C0 of
+    demixing liquids; living paint (§6, V1 to V9)                              contract only. Checkpoint C0 of
     docs/LIVING.md is in: five baseline scenes and their digests are recorded (studies/living/,
-    docs/living/baseline.json) and compared by tests/contract/test_L1_baseline.py. Nothing else is built: every
+    docs/living/baseline.json) and compared by tests/contract/test_V1_baseline.py. Nothing else is built: every
     clause of §3, §4 and §6 that names a reaction's orders, formation free energies, the mixture's glass, the
     encounter rate or an interface is owed, in the order docs/LIVING.md gives
 ```

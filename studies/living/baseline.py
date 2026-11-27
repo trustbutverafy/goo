@@ -1,5 +1,5 @@
 """The baseline scenes of living paint's checkpoint C0 (docs/LIVING.md): existing behaviour, laid and run through
-the journal, whose world digests say what "unchanged" means for obligation L1 (SPEC §6).
+the journal, whose world digests say what "unchanged" means for obligation V1 (SPEC §6).
 
 Each scene is an `initial` and a list of acts (SPEC §9: a painting is a pure function of its journal), small enough
 to run in seconds, and uses only what the library and the world had before the work began. `changes_at` names the

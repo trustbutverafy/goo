@@ -5,7 +5,7 @@
 
 Runs the scenes of studies/living/baseline.py through the journal, looks at each as laid and at its end, and writes
 out/living/c00.png: the looks, each scene's world digest, its worst closure residuals and its flags. The digests are
-what obligation L1 means by "goo before this work"; every later checkpoint reruns this script and prints whether they
+what obligation V1 means by "goo before this work"; every later checkpoint reruns this script and prints whether they
 still match. A digest holds on one machine and one numba (docs/HANDOFF.md): the record carries its environment.
 """
 import json
