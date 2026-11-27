@@ -114,3 +114,39 @@ fn a_sheet_holds_what_it_was_given_and_nothing_a_reader_could_take_for_markup() 
     assert_eq!(page.matches("<figure").count(), page.matches("</figure>").count());
     assert!(page.trim_end().ends_with("</div>"));
 }
+
+#[test]
+fn a_field_sets_its_picture_and_its_lines_inside_its_axes() {
+    use crate::{ramp, Field, MARK};
+    assert_eq!(
+        (ramp(0.0), ramp(1.0), ramp(7.0)),
+        ([244, 245, 248], [42, 63, 199], [42, 63, 199])
+    );
+    let mut sheet = Sheet::new("n", "e", "h", "l");
+    sheet.fields(
+        &[Field {
+            caption: "where a < b".into(),
+            x: "across".into(),
+            y: "up".into(),
+            across: (0.0, 1.0),
+            up: (0.0, 0.5),
+            width: 2,
+            cells: vec![ramp(0.0), ramp(1.0), MARK, MARK],
+            lines: vec![Series {
+                name: "the line".into(),
+                points: vec![(0.0, 0.0), (1.0, 0.5)],
+            }],
+        }],
+        &[("little", ramp(0.0)), ("a state", MARK)],
+    );
+    let page = sheet.finish(&[]);
+    // the picture fills the square between the axes: 280 a side from (46, 30)
+    assert!(
+        page.contains("<image x=\"46.0\" y=\"30.0\" width=\"280.0\" height=\"280.0\""),
+        "{page}"
+    );
+    // the line runs from the bottom left corner to the top right, under its own name
+    assert!(page.contains("points=\"46.0,310.0 326.0,30.0\"><title>the line</title>"));
+    assert!(page.contains("where a &lt; b") && page.contains("background:rgb(138,74,53)"));
+    assert!(page.contains("<span class=\"kind map\">map</span>"));
+}

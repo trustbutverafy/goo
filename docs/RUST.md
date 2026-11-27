@@ -30,8 +30,8 @@ on a busy machine is a note, not a failure. Results are in `out/build/` (git-ign
 | `goo-world` | a panel as immutable 64 x 64 tiles; exchange of a volatile with the air (implicit, in activities); diffusion of liquids and particles (explicit, activity form at each face, guarded) | a drying cell closer to the law than the Python (8e-4 against 2e-3 of the water); a panel that is its rows to the bit; no entry rule, floor or mask; faces four cells at a time |
 | `goo-substance` | water, gum arabic, rutile, hematite: each number with its source; a paste's mixing parameters, viscosity and mobilities; optical constants, Mie, and what light meets in a cell; the look | 79 of the Python library's numbers to 1e-11 (with gum arabic as the Python has it); Mie to 6e-15 |
 | `goo-light` | every layer one kind of operator on a beam and N diffuse directions; one product; a slab from its modes; a surface, a ground, a ledger, a camera | one direction is Kubelka and Munk to 3e-14; the product a monoid; the ledger closes to 1e-13 |
-| `goo-sheet` | a sheet of pictures, charts and tables as one HTML file, from the standard library alone: a PNG written by hand, a line chart, tables | the format's own check values; a sheet opens in a browser in light and dark, at a phone's width |
-| `goo-living` | living paint's checkpoints (`docs/LIVING.md`): programs that run a piece of goo and write its sheet to `out/living/` | R0: scene 7 without a window, the camera's readings the window's to the digit |
+| `goo-sheet` | a sheet of pictures, charts and tables as one HTML file, from the standard library alone: a PNG written by hand, a line chart, a map with axes, tables | the format's own check values; a sheet opens in a browser in light and dark, at a phone's width |
+| `goo-living` | living paint's checkpoints (`docs/LIVING.md`): programs that run a piece of goo and write its sheet to `out/living/` | R0: scene 7 without a window, the camera's readings the window's to the digit. R1: glass as the mixture's, read three ways |
 | `xtask` | the build service | |
 | `view/` | a GPUI window (a leaf outside the workspace) with eight scenes | |
 | `spikes/` | throwaway single files, each a question answered with numbers, the answer in its header | |
@@ -68,6 +68,9 @@ product: a look of a megapixel in 18 bands from nothing is about 16 s on one thr
   reflectance for a coloured body, a glaze or a thin wash (`spikes/light.rs`). The Python's pictures also leave out
   the surface's reflection, any viewing angle, and the illuminant.
 - Crowded pigment scatters less, by hard spheres' structure factor (the Python only flags it).
+- Glass is the mixture's (2026-11-27, living paint's R1). The Python takes every liquid but the binder for its solvent, so
+  a binder holding a quarter of anything else never sets (`docs/NEGATIVE.md` 1). Here each liquid says how it softens a
+  glass-former or that it is one; one binder among liquids that say nothing is worked to the same bits as before.
 
 ## Assumed, and stand-ins, as of this checkpoint
 

@@ -64,3 +64,16 @@ pre { margin: 0; font-family: var(--mono); font-size: .8rem; line-height: 1.5; b
 details summary { cursor: pointer; font-size: .88rem; color: var(--muted); }
 details summary:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 2px; }
 footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 1rem; display: flex; flex-direction: column; gap: .4rem; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; }
+.field { margin: 0; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.field svg { display: block; width: 100%; height: auto; background: var(--sheet); border: 1px solid var(--rule); font-family: var(--body); }
+.field image { image-rendering: pixelated; }
+.field .axis { stroke: var(--muted); stroke-width: 1; }
+.field .frame { fill: none; stroke: var(--muted); stroke-width: 1; }
+.field .tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.field .label { fill: var(--muted); font-size: 12.5px; }
+.field .under { fill: none; stroke: #ffffff; stroke-opacity: .85; stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; }
+.field .over { fill: none; stroke: #171b26; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.key { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .88rem; color: var(--muted); }
+.key span { white-space: nowrap; }
+.key i { display: inline-block; width: .95rem; height: .95rem; margin-right: .45rem; border: 1px solid var(--rule); vertical-align: -.14em; }

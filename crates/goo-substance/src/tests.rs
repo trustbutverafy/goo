@@ -188,6 +188,252 @@ fn a_cell_of_the_librarys_paste_dries_to_the_airs_humidity_as_the_pythons_does()
     assert!(worst < 0.02);
 }
 
+/// Glass as the mixture's (docs/LIVING.md, R1).
+mod glass {
+    use crate::library::{gum_arabic, water};
+    use crate::optics::Dielectric;
+    use crate::{Liquid, Paste};
+    use goo_law::real::{exp, ln};
+
+    /// A second liquid for a binder to hold: it does not evaporate, and says of glass what the test gives it to
+    /// say. No substance of the library, and its numbers are nobody's.
+    fn second(glass: Option<f64>, plasticises: Option<f64>) -> Liquid {
+        Liquid {
+            name: "second",
+            rho: 1100.0,
+            molar_mass: 0.9,
+            hydrodynamic_radius: None,
+            eta: 0.05,
+            glass,
+            plasticises,
+            volatile: None,
+            surface_tension: None,
+            optics: Dielectric::Binder { n_d: 1.48 },
+            sources: &[],
+        }
+    }
+
+    /// The rule as it stood when it knew only a binder and its solvent (commit 4899cc6), line for line.
+    fn before<const NL: usize>(of: &[Liquid; NL], liquids: &[f64; NL]) -> f64 {
+        let all: f64 = liquids.iter().sum();
+        if all <= 0.0 {
+            return f64::INFINITY;
+        }
+        let mut log = 0.0;
+        for i in 0..NL {
+            let y = liquids[i] / all;
+            log += y * ln(of[i].eta);
+            if let (Some(glass), true) = (of[i].glass, liquids[i] > 0.0) {
+                let solvent = 1.0 - y;
+                if solvent <= glass {
+                    return f64::INFINITY;
+                }
+                log += y * glass / (solvent - glass);
+            }
+        }
+        if log < 690.0 {
+            exp(log)
+        } else {
+            f64::INFINITY
+        }
+    }
+
+    /// The rule as the mathematics has it: the logarithm of the viscosity (infinite for a glass), from the
+    /// distance D of the mixture from a glass.
+    fn stated<const NL: usize>(of: &[Liquid; NL], liquids: &[f64; NL]) -> (f64, f64) {
+        let all: f64 = liquids.iter().sum();
+        let (mut log, mut hard, mut distance) = (0.0, 0.0, 0.0);
+        for (l, q) in of.iter().zip(liquids) {
+            let y = q / all;
+            log += y * ln(l.eta);
+            match (l.glass, l.plasticises) {
+                (Some(s), _) => {
+                    hard += y * s / (1.0 - s);
+                    distance -= y * s / (1.0 - s);
+                }
+                (None, by) => distance += y * by.unwrap_or(1.0),
+            }
+        }
+        if distance > 0.0 {
+            (log + hard / distance, distance)
+        } else {
+            (f64::INFINITY, distance)
+        }
+    }
+
+    /// Shares of three liquids on a grid of the triangle, its edges and corners among them, at a thickness.
+    fn triangle(n: usize, h: f64) -> impl Iterator<Item = [f64; 3]> {
+        (0..=n).flat_map(move |a| {
+            (0..=n - a).map(move |b| {
+                [
+                    a as f64 / n as f64 * h,
+                    b as f64 / n as f64 * h,
+                    (n - a - b) as f64 / n as f64 * h,
+                ]
+            })
+        })
+    }
+
+    #[test]
+    fn one_binder_among_liquids_that_say_nothing_has_the_viscosity_it_had_to_the_bit() {
+        let two = [water(), gum_arabic()];
+        let paste = Paste::of(two, []);
+        let mut cells = 0;
+        for h in [1.0, 8e-6, 30e-6, 3.3e-7] {
+            for n in 0..=4000 {
+                let w = n as f64 / 4000.0;
+                let q = [w * h, (1.0 - w) * h];
+                assert_eq!(
+                    paste.liquid_viscosity(&q).to_bits(),
+                    before(&two, &q).to_bits(),
+                    "water {w} of {h} m"
+                );
+                cells += 1;
+            }
+        }
+        // and with a third liquid that says nothing, there or not: it is solvent, as every other liquid was
+        let three = [water(), gum_arabic(), second(None, None)];
+        let paste = Paste::of(three, []);
+        let mut glasses = 0;
+        for h in [1.0, 8e-6, 30e-6] {
+            for q in triangle(120, h) {
+                let (now, then) = (paste.liquid_viscosity(&q), before(&three, &q));
+                assert_eq!(now.to_bits(), then.to_bits(), "{q:?}");
+                cells += 1;
+                glasses += now.is_infinite() as usize;
+            }
+        }
+        // the same binder named last, and first
+        for order in [[2usize, 0, 1], [1, 2, 0]] {
+            let named: [Liquid; 3] = order.map(|i| three[i]);
+            let paste = Paste::of(named, []);
+            for q in triangle(60, 20e-6) {
+                let q = order.map(|i| q[i]);
+                assert_eq!(
+                    paste.liquid_viscosity(&q).to_bits(),
+                    before(&named, &q).to_bits(),
+                    "{q:?}"
+                );
+                cells += 1;
+            }
+        }
+        eprintln!("one binder among liquids that say nothing: {cells} compositions, {glasses} of them glasses, every viscosity the bits the rule for a binder and its solvent gave");
+    }
+
+    #[test]
+    fn a_dry_binder_is_a_glass_whatever_it_holds_that_does_not_soften_it() {
+        let h = 10e-6;
+        let silent = [water(), gum_arabic(), second(None, None)];
+        let inert = [water(), gum_arabic(), second(None, Some(0.0))];
+        let (was, is) = (Paste::of(silent, []), Paste::of(inert, []));
+        let mut said = Vec::new();
+        for f in [0.10, 0.19, 0.25, 0.50, 0.94] {
+            let q = [0.0, (1.0 - f) * h, f * h];
+            assert!(
+                is.liquid_viscosity(&q).is_infinite(),
+                "dry gum arabic holding {f} of a liquid that does not soften it flows"
+            );
+            said.push(format!("{f}: {:.1e}", was.liquid_viscosity(&q)));
+        }
+        // with water, the line is where the water is the gum's glass composition of the two of them: what only
+        // dilutes does not move it
+        let s = gum_arabic().glass.unwrap();
+        for f in [0.0, 0.3, 0.6, 0.9] {
+            let rest = 1.0 - f;
+            let (below, above) = (s * (1.0 - 1e-9), s * (1.0 + 1e-9));
+            assert!(is
+                .liquid_viscosity(&[below * rest * h, (1.0 - below) * rest * h, f * h])
+                .is_infinite());
+            let just = is.liquid_viscosity(&[(above + 0.02) * rest * h, (1.0 - above - 0.02) * rest * h, f * h]);
+            assert!(
+                just.is_finite(),
+                "at {f} of the second liquid, water 0.02 past the line: {just:e}"
+            );
+        }
+        eprintln!("dry gum arabic holding a liquid that does not soften it is a glass at every share tried; were the liquid taken for solvent, its viscosity (Pa s) at each share would be {}", said.join(", "));
+    }
+
+    #[test]
+    fn a_mixtures_viscosity_is_what_the_distance_from_glass_says_whatever_order_its_liquids_are_named_in() {
+        let kinds = [
+            ("softens half as water does", second(None, Some(0.5))),
+            ("softens twice as water does", second(None, Some(2.0))),
+            ("does not soften", second(None, Some(0.0))),
+            ("is a glass-former below 0.4 of solvent", second(Some(0.4), None)),
+        ];
+        let mut worst: f64 = 0.0;
+        let (mut flowing, mut glasses) = (0, 0);
+        for (what, kind) in kinds {
+            let liquids = [water(), gum_arabic(), kind];
+            for order in [[0usize, 1, 2], [2, 0, 1], [1, 2, 0], [2, 1, 0]] {
+                let named: [Liquid; 3] = order.map(|i| liquids[i]);
+                let paste = Paste::of(named, []);
+                for q in triangle(90, 20e-6) {
+                    let q = order.map(|i| q[i]);
+                    let got = paste.liquid_viscosity(&q);
+                    let (log, distance) = stated(&named, &q);
+                    if distance.abs() < 1e-12 || (log - 690.0).abs() < 1e-6 {
+                        continue; // on the line itself, or at the edge of goo's exponential: rounding decides
+                    }
+                    if log < 690.0 {
+                        assert!(
+                            got.is_finite(),
+                            "a second liquid that {what}, {q:?}: a glass where the rule has {log}"
+                        );
+                        worst = worst.max((ln(got) - log).abs());
+                        flowing += 1;
+                    } else {
+                        assert!(
+                            got.is_infinite(),
+                            "a second liquid that {what}, {q:?}: flows where the rule has a glass"
+                        );
+                        glasses += 1;
+                    }
+                }
+            }
+        }
+        assert!(worst < 1e-8, "{worst:e}");
+        eprintln!("water, gum arabic and a second liquid of four kinds, named in four orders: {flowing} compositions flow and {glasses} are glasses as the rule states; the viscosity's logarithm is the rule's to {worst:.1e}");
+    }
+
+    #[test]
+    fn a_film_only_stiffens_as_its_water_leaves_and_ends_a_glass_unless_what_its_binder_holds_softens_it() {
+        let kinds = [
+            (second(None, None), false),
+            (second(None, Some(0.5)), false),
+            (second(None, Some(0.0)), true),
+            (second(Some(0.4), None), true),
+        ];
+        for (kind, always) in kinds {
+            let paste = Paste::of([water(), gum_arabic(), kind], []);
+            for n in 0..=20 {
+                // what does not evaporate: gum arabic and the second liquid, in every proportion
+                let f = n as f64 / 20.0;
+                let mut last = 0.0;
+                for k in 0..=400 {
+                    let w = 0.95 * (1.0 - k as f64 / 400.0);
+                    let eta = paste.liquid_viscosity(&[w, (1.0 - w) * (1.0 - f), (1.0 - w) * f]);
+                    assert!(eta >= last, "the liquid thinned as it dried: {eta:e} after {last:e}");
+                    last = eta;
+                }
+                // a film with no glass-former in it is no glass, dry or not
+                if always && (f < 1.0 || kind.glass.is_some()) {
+                    assert!(
+                        last.is_infinite(),
+                        "dry, with {f} of it the second liquid, the film flows"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "says so with `glass`")]
+    fn a_liquid_cannot_say_it_hardens_a_mixture_by_plasticising_less_than_nothing() {
+        Paste::of([water(), second(None, Some(-0.5))], []);
+    }
+}
+
 /// The world's steps on the library's pastes.
 mod world {
     use crate::library::{gum_arabic, rutile, water};

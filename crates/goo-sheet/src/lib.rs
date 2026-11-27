@@ -11,6 +11,8 @@
 //! A chart is a line for each series against two straight or logarithmic scales, with its numbers in a table
 //! under it (a chart's colours are not the only way to tell its lines apart: each is named at its end).
 //!
+//! A field is a map with axes: a reading over two scales as colours, lines over it, and a key to the colours.
+//!
 //! Not here: anything that moves, any reading of the page back, bars, and more than four series to a chart.
 
 pub mod png;
@@ -90,6 +92,31 @@ pub struct Chart {
     pub log_y: bool,
     pub series: Vec<Series>,
 }
+
+/// A reading over two scales, drawn as colours inside its axes: a map of what would be, not of what is on a panel.
+pub struct Field {
+    /// What it shows, as a finding.
+    pub caption: String,
+    pub x: String,
+    pub y: String,
+    /// What the picture's left and right edges stand at, and its bottom and top.
+    pub across: (f64, f64),
+    pub up: (f64, f64),
+    /// The picture: `width` cells wide, in rows from the top.
+    pub width: usize,
+    pub cells: Vec<[u8; 3]>,
+    /// Lines drawn over it, in the scales' own units; each says its name when pointed at.
+    pub lines: Vec<Series>,
+}
+
+/// A map's colour for an amount from 0 (near white) to 1 (ultramarine), straight between the two; and its colour
+/// for a state that is no amount (hematite).
+pub fn ramp(t: f64) -> [u8; 3] {
+    let t = t.clamp(0.0, 1.0);
+    let mix = |a: f64, b: f64| (a + (b - a) * t).round() as u8;
+    [mix(244.0, 42.0), mix(245.0, 63.0), mix(248.0, 199.0)]
+}
+pub const MARK: [u8; 3] = [138, 74, 53];
 
 struct Scale {
     lo: f64,
@@ -242,6 +269,94 @@ impl Sheet {
             .push_str(&format!("<div class=\"scroll\"><pre>{}</pre></div>\n", escape(text)));
         self
     }
+    /// Maps side by side, each with its axes, and under them what their colours stand for.
+    pub fn fields(&mut self, fields: &[Field], key: &[(&str, [u8; 3])]) -> &mut Self {
+        let (w, left, right, top, bottom) = (340.0, 46.0, 14.0, 30.0, 46.0);
+        let side = w - left - right;
+        let h = top + side + bottom;
+        self.body.push_str("<div class=\"fields\">\n");
+        for f in fields {
+            let x = Scale::of([f.across.0, f.across.1].into_iter(), false, left, w - right);
+            let y = Scale::of([f.up.0, f.up.1].into_iter(), false, top + side, top);
+            let mut svg = format!(
+                "<figure class=\"field\"><svg viewBox=\"0 0 {w} {h}\" role=\"img\" aria-label=\"{}\">\n<image x=\"{:.1}\" \
+                 y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" preserveAspectRatio=\"none\" \
+                 href=\"data:image/png;base64,{}\"/>\n",
+                escape(&f.caption),
+                x.at(f.across.0),
+                y.at(f.up.1),
+                x.at(f.across.1) - x.at(f.across.0),
+                y.at(f.up.0) - y.at(f.up.1),
+                png::base64(&png::encode(f.width, &f.cells))
+            );
+            for t in &y.ticks {
+                let at = y.at(*t);
+                svg.push_str(&format!(
+                    "<line class=\"axis\" x1=\"{:.1}\" x2=\"{left}\" y1=\"{at:.1}\" y2=\"{at:.1}\"/><text class=\"tick\" x=\"{:.1}\" \
+                     y=\"{:.1}\" text-anchor=\"end\">{}</text>\n",
+                    left - 4.0,
+                    left - 8.0,
+                    at + 4.0,
+                    number(*t)
+                ));
+            }
+            for t in &x.ticks {
+                let at = x.at(*t);
+                svg.push_str(&format!(
+                    "<line class=\"axis\" x1=\"{at:.1}\" x2=\"{at:.1}\" y1=\"{:.1}\" y2=\"{:.1}\"/><text class=\"tick\" x=\"{at:.1}\" \
+                     y=\"{:.1}\" text-anchor=\"middle\">{}</text>\n",
+                    top + side,
+                    top + side + 4.0,
+                    top + side + 18.0,
+                    number(*t)
+                ));
+            }
+            svg.push_str(&format!(
+                "<rect class=\"frame\" x=\"{left}\" y=\"{top}\" width=\"{side}\" height=\"{side}\"/>\n<text class=\"label\" \
+                 x=\"{:.1}\" y=\"{:.1}\" text-anchor=\"middle\">{}</text>\n<text class=\"label\" x=\"{left}\" y=\"18\">{}</text>\n",
+                left + 0.5 * side,
+                h - 10.0,
+                escape(&f.x),
+                escape(&f.y)
+            ));
+            // a line over a picture is drawn twice, dark on light: the picture's colours do not change with the
+            // page's theme, so neither do the line's
+            for s in &f.lines {
+                let path: Vec<String> = s
+                    .points
+                    .iter()
+                    .map(|p| format!("{:.1},{:.1}", x.at(p.0), y.at(p.1)))
+                    .collect();
+                svg.push_str(&format!(
+                    "<polyline class=\"under\" points=\"{0}\"/><polyline class=\"over\" points=\"{0}\"><title>{1}</title></polyline>\n",
+                    path.join(" "),
+                    escape(&s.name)
+                ));
+            }
+            svg.push_str(&format!(
+                "</svg><figcaption><span class=\"kind map\">map</span> {}</figcaption></figure>\n",
+                escape(&f.caption)
+            ));
+            self.body.push_str(&svg);
+        }
+        self.body.push_str("</div>\n");
+        self.key(key)
+    }
+    /// What a map's colours stand for: a swatch and a name for each.
+    pub fn key(&mut self, key: &[(&str, [u8; 3])]) -> &mut Self {
+        self.body.push_str("<div class=\"key\">\n");
+        for (name, c) in key {
+            self.body.push_str(&format!(
+                "<span><i style=\"background:rgb({},{},{})\"></i>{}</span>\n",
+                c[0],
+                c[1],
+                c[2],
+                escape(name)
+            ));
+        }
+        self.body.push_str("</div>\n");
+        self
+    }
     pub fn chart(&mut self, chart: &Chart) -> &mut Self {
         assert!(
             !chart.series.is_empty() && chart.series.len() <= 4,
@@ -314,14 +429,30 @@ impl Sheet {
                     ));
                 }
             }
-            if let Some(last) = s.points.last() {
-                svg.push_str(&format!(
-                    "<text class=\"name\" x=\"{:.1}\" y=\"{:.1}\">{}</text>\n",
-                    x.at(last.0) + 10.0,
-                    y.at(last.1) - 8.0,
-                    escape(&s.name)
-                ));
+        }
+        // each line's name at its end; names that would lie on one another are moved apart, the lower one down
+        let mut names: Vec<(f64, f64, &str)> = chart
+            .series
+            .iter()
+            .filter_map(|s| {
+                s.points
+                    .last()
+                    .map(|last| (x.at(last.0) + 10.0, y.at(last.1) - 8.0, s.name.as_str()))
+            })
+            .collect();
+        names.sort_by(|a, b| a.1.total_cmp(&b.1));
+        for i in 1..names.len() {
+            for j in 0..i {
+                if (names[i].0 - names[j].0).abs() < 140.0 && names[i].1 - names[j].1 < 16.0 {
+                    names[i].1 = names[j].1 + 16.0;
+                }
             }
+        }
+        for (at_x, at_y, name) in names {
+            svg.push_str(&format!(
+                "<text class=\"name\" x=\"{at_x:.1}\" y=\"{at_y:.1}\">{}</text>\n",
+                escape(name)
+            ));
         }
         svg.push_str("</svg></div>\n<details><summary>The numbers</summary>\n");
         self.body.push_str(&svg);

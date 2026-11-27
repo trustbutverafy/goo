@@ -15,6 +15,9 @@
 //! entry              where a population's osmotic pressure reaches the capillary entry pressure 6 gamma phi_m / ((1 - phi_m) d32)
 //! liquids' viscosity Arrhenius: the logarithms mixed by share; a binder near its glass composition s_g carries
 //!                    exp(y_b s_g / (s - s_g)), and at or below it the liquid is a glass and nothing moves
+//! glass              the mixture's, on a line straight in the shares, as Fox's rule and Gordon and Taylor's both
+//!                    are at one temperature: s above is what the other liquids come to once each is counted for
+//!                    how it softens the binder (`Liquid::plasticises`; another glass-former as less than nothing)
 //! paste's viscosity  Krieger and Dougherty: eta_l (1 - x / phi_m)^(-5/2 phi_m); packed, nothing moves
 //! mobility           Stokes and Einstein: a molecule v / (6 pi eta_l r), a particle E[1/d] E[d^3] / (18 eta)
 //! evaporation        a still boundary layer of air: D_v M p_sat / (R T delta) for each unit of activity
@@ -26,6 +29,12 @@
 //! arabinogalactan that is nine tenths of the gum; its radius for Stokes and Einstein is that measured one, not
 //! the radius of a compact sphere of its volume (`Liquid::hydrodynamic_radius`). A liquid given an infinite molar
 //! mass is still the Python's kind of phase, which is how the tests compare the two libraries number for number.
+//!
+//! And glass is the mixture's (2026-11-27, living paint's R1: docs/LIVING.md). The Python takes every liquid but
+//! the binder for the binder's solvent, so a binder holding a quarter of anything else never sets. Here a liquid
+//! says how it softens a glass-former (`Liquid::plasticises`) or that it is one (`Liquid::glass`), and one that
+//! says nothing is a solvent, which keeps one binder among such liquids at the bits it had. The form is assumed:
+//! Fox's rule and Gordon and Taylor's are named from memory and were not read for it.
 //!
 //! Light: each substance has a dielectric description (`optics`), a population's scattering comes from Mie's
 //! sphere (`mie`) over its sizes, and `optics::Optics` gives, for a cell and a band, the paint goo-light takes.
@@ -92,8 +101,14 @@ pub struct Liquid {
     pub hydrodynamic_radius: Option<f64>,
     /// Pa s, pure. For a binder that is a glass when pure, a parameter of the mixing rule.
     pub eta: f64,
-    /// The share of everything else among the liquids at or below which this binder's solution is a glass.
+    /// For a liquid that is a glass when pure: the share of solvent in its solution at or below which the solution
+    /// is a glass. The solvent it was measured against is the measure of `plasticises`.
     pub glass: Option<f64>,
+    /// How strongly it softens a glass-former, against the solvent that glass-former's `glass` was measured with:
+    /// 1 if it says nothing, 0 if it only dilutes. By a rule linear in shares (Fox's is one) it is this liquid's
+    /// T / T_g - 1 over the solvent's. Not read for a liquid that has a `glass`: that one hardens the mixture, by
+    /// glass / (1 - glass).
+    pub plasticises: Option<f64>,
     pub volatile: Option<Volatile>,
     /// N/m against air.
     pub surface_tension: Option<f64>,

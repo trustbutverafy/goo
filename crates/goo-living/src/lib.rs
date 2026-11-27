@@ -166,3 +166,27 @@ impl Painting {
         q[0] / q.iter().sum::<f64>()
     }
 }
+
+/// A second liquid for a binder to hold, for R1's sheet: it does not evaporate, mixes with everything as an ideal
+/// liquid of small molecules does, and says of glass what it is given to say. It is no substance: every number is
+/// a guess made so that the glass rule has something to be read on, and no picture of paint is claimed from it.
+pub fn second(glass: Option<f64>, plasticises: Option<f64>) -> goo_substance::Liquid {
+    use goo_substance::{Evidence::Guessed, Source};
+    goo_substance::Liquid {
+        name: "second liquid",
+        rho: 1100.0,
+        molar_mass: 0.9,
+        hydrodynamic_radius: None,
+        eta: 0.05,
+        glass,
+        plasticises,
+        volatile: None,
+        surface_tension: None,
+        optics: goo_substance::optics::Dielectric::Binder { n_d: 1.48 },
+        sources: &[Source {
+            of: "everything",
+            evidence: Guessed,
+            from: "a stand-in for living paint's checkpoint R1 (docs/LIVING.md): 1100 kg/m^3, 0.9 kg/mol, 0.05 Pa s, index 1.48, no pair term with anything",
+        }],
+    }
+}

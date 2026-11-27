@@ -29,6 +29,10 @@ pub struct Paste<const NL: usize, const NP: usize> {
     /// viscosity, and v / (6 pi r), its mobility times the liquids' viscosity (0 for a macromolecular phase).
     ln_eta: [f64; NL],
     drag: [f64; NL],
+    /// For each liquid, how far it falls short of a solvent in softening a glass-former: 1 less what it
+    /// plasticises by; for one that is itself a glass-former, 1 / (1 - its glass composition), which is more than
+    /// all of it. Exactly nothing for a liquid that says nothing.
+    short: [f64; NL],
     /// For each population: the number moments of d^0 to d^3 of what a unit volume of it holds, and
     /// E[1/d] E[d^3] / 18, its mobility times the paste's viscosity.
     moments: [[f64; 4]; NP],
@@ -97,6 +101,25 @@ impl<const NL: usize, const NP: usize> Paste<NL, NP> {
                 0.0
             }
         });
+        let short = liquids.map(|l| match (l.glass, l.plasticises) {
+            (Some(glass), _) => {
+                assert!(
+                    (0.0..1.0).contains(&glass),
+                    "{}: a glass composition is a share below 1",
+                    l.name
+                );
+                1.0 / (1.0 - glass)
+            }
+            (None, Some(by)) => {
+                assert!(
+                    by >= 0.0,
+                    "{}: a liquid that hardens a mixture says so with `glass`",
+                    l.name
+                );
+                1.0 - by
+            }
+            (None, None) => 0.0,
+        });
         let moments = particles.map(|p| std::array::from_fn(|k| p.number_moment(k as i32) / p.particle_volume()));
         let stokes = particles.map(|p| p.number_moment(-1) * p.number_moment(3) / 18.0);
         Paste {
@@ -112,12 +135,20 @@ impl<const NL: usize, const NP: usize> Paste<NL, NP> {
             pie,
             ln_eta,
             drag,
+            short,
             moments,
             stokes,
         }
     }
 
     /// Pa s: the liquids' own viscosity, as if no particles were in them. Infinite: a glass, or no liquid.
+    ///
+    /// Glass is the mixture's. Count each liquid's share y for how it softens: a solvent as 1, a liquid that
+    /// plasticises by p as p, a glass-former b as -k_b, with k_b = s_b / (1 - s_b) and s_b its glass composition.
+    /// D, the sum of the shares so counted, is how far the mixture is from a glass: at or below nothing it is one.
+    /// Above, each glass-former carries exp(k_b y_b / D). The arithmetic below is that, written from each
+    /// glass-former's side so that one binder among liquids that say nothing is worked exactly as it was when the
+    /// rule knew only a binder and its solvent: exp(y_b s_b / (s - s_b)), s the share of everything else.
     pub fn liquid_viscosity(&self, liquids: &[f64; NL]) -> f64 {
         let all: f64 = liquids.iter().sum();
         if all <= 0.0 {
@@ -130,12 +161,24 @@ impl<const NL: usize, const NP: usize> Paste<NL, NP> {
             let y = liquids[i] / all;
             log += y * self.ln_eta[i];
             if let (Some(glass), true) = (self.liquids[i].glass, liquids[i] > 0.0) {
-                // a binder: the rest of the liquids are its solvent
-                let solvent = 1.0 - y;
+                // a glass-former. What the other liquids fall short of a solvent by is taken from the whole: what
+                // is left of them is its solvent, as a share of itself and that. Among liquids that say nothing
+                // nothing is taken, the whole is 1, and these lines are the old rule's to the bit
+                let mut lost = 0.0;
+                for j in 0..NL {
+                    if j != i {
+                        lost += self.short[j] * (liquids[j] / all);
+                    }
+                }
+                let counted = 1.0 - lost;
+                if counted <= 0.0 {
+                    return f64::INFINITY;
+                }
+                let solvent = (1.0 - y - lost) / counted;
                 if solvent <= glass {
                     return f64::INFINITY;
                 }
-                log += y * glass / (solvent - glass);
+                log += (y / counted) * glass / (solvent - glass);
             }
         }
         // goo's exponential is meaningful up to 700: past e^690 Pa s the liquid is a glass by any measure

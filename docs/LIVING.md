@@ -8,7 +8,7 @@ nothing says goo models any organism.
 It is built in the Rust goo and nowhere else (`docs/RUST.md`). The Python is a feature reference: it is read to see
 what a law was meant to do, never run as an oracle and never extended. This file is the plan and the record.
 
-Status (2026-11-27): **R0 is in, awaiting acceptance. Nothing of living paint is built in Rust.**
+Status (2026-11-27): **R0 is accepted. R1 is in, awaiting acceptance: the first of living paint's laws in Rust.**
 
 ## 1. What the Rust has, and what living paint needs of it
 
@@ -17,12 +17,12 @@ needs                                   in the Rust today                       
 a law written once, kernels from it     goo-law: mixing among liquids, a pair term, particles   body and water demix by the pair term as it is
 substances diffusing                    goo-world: explicit, in activities, guarded twice       an absent substance needs no rule; body enters a cell as any liquid does
 drying                                  goo-world: exchange with the air, implicit              a film dries, and vapour condenses on one
-a glass                                 goo-substance: a binder's glass composition             wrong for a film rich in a second liquid (docs/NEGATIVE.md 1): R1
+a glass                                 goo-substance: the mixture's, from every liquid (R1)    a body has to say it is a glass-former, and hold little water (R4)
 reactions                               none                                                    R2
 an interface between demixed liquids    none: a demixed pattern is the grid's                   R3
 food, body, waste                       none: water, gum arabic, rutile, hematite               R4
 strata, retirement, dissolution         none: a panel is one film                               R7
-acts, a journal, replay                 none: a scene is Rust code                              decided at R0 (below)
+acts, a journal, replay                 none: a scene is Rust code                              recommended at R0 (below), not yet decided
 flow                                    none, owed (docs/RUST.md)                               living paint does not wait for it; what it leaves out is said at R5
 a picture                               goo-light and goo-substance's look, in a window         a sheet needs an image written to a file: R0
 ```
@@ -100,8 +100,59 @@ the build service           cargo xtask ci passes here; three benchmarks ran ove
 The first draft of this sheet said under its second look that the thin wash had dried, at 120 s. The map beside it
 showed it had not. Every caption is now worked from the cells it describes.
 
-One thing is still open at R0: the Rust has no journal, so a checkpoint's recipe is a Rust program. Whether the
-journal comes before the picture (R10) is the lead's to say.
+The journal was asked about at R0's acceptance. Recommended, and not yet decided: the acts R7 and R8 need (lay,
+dry, retire, spray) are written as functions that return receipts, and the journal that names them comes just
+before R10, so that the picture is made from one.
+
+### R1: glass
+
+Glass is now the mixture's (`Paste::liquid_viscosity` in `crates/goo-substance/src/paste.rs`). A liquid says one
+more thing of itself, `plasticises`: how strongly it softens a glass-former, against the solvent that
+glass-former's `glass` was measured with; 1 if it says nothing, 0 if it only dilutes. Count each liquid's share for
+how it softens (a solvent as 1, a glass-former b as -k_b, with k_b = s_b / (1 - s_b) and s_b its glass
+composition), and call the sum D. The mixture is a glass where D is not above nothing, and above it each
+glass-former carries exp(k_b y_b / D). The line D = 0 is straight in the shares, as Fox's rule and Gordon and
+Taylor's both are at one temperature; a liquid's number is then its T / T_g - 1 over the solvent's. Those two rules
+are named from memory and were not read for this: the form is `assumed`. The library's substances gained no
+number.
+
+```sh
+cargo run --release -p goo-living --bin r01     # out/living/r01.html
+```
+
+The sheet is `docs/living/r01.png`. Its second liquid is no substance (`goo_living::second`: every number a guess,
+no pair term). Measured 2026-11-27 on this branch, on four threads of a shared Linux machine:
+
+```text
+one binder among liquids that   41,929 compositions of water and gum arabic, with and without a third liquid that
+say nothing                     says nothing: every viscosity the bits the old rule gave. R0's wash after twenty
+                                steps: b59024710c0d5a33, as at R0. A step of it: 11.3 ms (11 at R0)
+the rule as stated              four kinds of second liquid, named in four orders: 53,428 compositions flow and 13,540
+                                are glasses as D says; the viscosity's logarithm is the rule's to 9e-11
+a dry film (NEGATIVE.md 1)      gum arabic holding 0.10 to 0.94 of a liquid that does not soften it: a glass at every
+                                share. Taken for solvent it was 3.9e3 Pa s at 0.25 and 0.10 Pa s at 0.94
+a film dried at half humidity   a glass only where the second liquid is under 0.04 of what does not evaporate if it
+                                is taken for solvent; under 0.152 if it does not soften; at every share if it is a
+                                glass-former below 0.4 of solvent
+one cell, 30 um, gum and        a glass after 662 s if the second liquid is a glass-former (gum arabic alone: 684 s);
+second liquid six parts each    never under the other two readings: 2.87 and 6.24 Pa s at the end
+a wash graded in the second     4.69 %, 17.5 % and 100 % of the cells a glass after 900 s under the three readings; no
+liquid, 192 x 192 cells         cell's look more than 1 of 255 apart between them
+```
+
+Three things the sheet found that the plan has to carry:
+
+- **Water held is the mixing law's, and it decides.** The stand-in holds 0.237 of water at half humidity on its own
+  (gum arabic 0.159), because nothing in its description keeps water out, and that water softens the film whatever
+  the liquid says of glass. A body that is to set when dry has to hold little water at the air's humidity as well
+  as being a glass-former. Both go into R4's table, and gate Q3 is asked of the two together.
+- **On a panel the rule changes which cells are a glass and almost nothing else.** A cell of thin wash beside a
+  thick stroke gave up 44 % of its second liquid to the stroke under all three readings, within 0.53 of a point:
+  it moved while the wash was wet, before any reading called it set. Where the rule will be seen is R7 (what
+  retires) and waking, not in a wash drying.
+- **A glass here is where the viscosity is without bound.** Beside that line is a band past 1e8 Pa s where nothing
+  moves in a painting's time, and the rule does not call it a glass (a stroke's cell at 1e29 Pa s is "flowing").
+  R7 needs a test for retiring that is about what can still move, not about the word.
 
 ## 3. Decisions the plan stands on
 
@@ -135,7 +186,7 @@ The first two checkpoints and one of performance were done against the Python, b
   50 % humidity. The time goes as the square of the stroke's width. The recipe needs humid air, finer strokes or
   faster chemistry, and R4's table is where that is chosen.
 - **A binder's glass rule calls every other liquid its solvent** (`docs/NEGATIVE.md` 1), in the Python and in the
-  Rust alike.
+  Rust alike, until R1.
 - **For flow, when it is built:** a block of thickness, mass and pressure for each cell smooths the fourth-order
   system for several densities; a multigrid whose levels live on the active cells' own box, in absolute
   coordinates, gives a window the panel's bits; a cell's coefficients packed side by side made the smoother six

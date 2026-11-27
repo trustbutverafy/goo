@@ -204,9 +204,9 @@ empty cells, so the world may call it on a window or on a compacted list of cell
 (viscosity, yield stress) may be +∞ where a cell holds nothing that can flow, meaning zero mobility.
 
 Glass is a property of the mixture. A liquid is not a solvent because it is not the binder: whether
-it plasticises a glass-former or is one is read from its own description. Where at most one liquid
-present declares glass behaviour, the map is bit-identical to the rule for one binder and its
-solvent (O8).
+it plasticises a glass-former or is one is read from its own description, and one that says nothing
+counts as a solvent. Where at most one liquid present declares glass behaviour, the map is
+bit-identical to the rule for one binder and its solvent (O8).
 
 `K` and `S` are per unit of the film's `h`, so `K h` is the optical depth whatever voids the film
 has, and `S` is the two-flux scattering coefficient with the asymmetry already taken. A map that
