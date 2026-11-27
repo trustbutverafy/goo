@@ -286,8 +286,6 @@ def test_a_tapered_flood_under_a_hold_lays_a_soft_edge():
     assert np.all(flat.world.q.sum(0)[5:25, 5:35] == pytest.approx(10 * um, rel=1e-12))
 
 
-@pytest.mark.xfail(reason="stepping a tapered edge needs the world's floor rule for vanishing films (being added "
-                          "by the dynamics owner): docs/PORTS.md §8", strict=False)
 def test_a_tapered_flood_steps():
     b = bench(W=40, H=30, ground="paper", humidity=0.5)
     b.flood("cup", {"rect": [5, 5, 35, 25]}, 10 * um, edge=1 * mm)

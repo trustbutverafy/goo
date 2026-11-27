@@ -84,8 +84,12 @@ is zero by construction and what is tested is that the entries account for the c
 difference is the **closure residual**, a number reported with every receipt.
 
 **Matter**, in kg per substance. Accounts: `wet`, `stratum[k]`, `ground`, `body[name]`,
-`reservoir[name]`. Substances keep their densities, volumes add (evidence `assumed`), and a reaction
-moves mass between substances by its stoichiometry. Residual at most 1e-12 of the mass present.
+`reservoir[name]`, `reaction`. Substances keep their densities, volumes add (evidence `assumed`), and a
+reaction moves mass between substances by its stoichiometry: what its reactants lose is entered
+`wet → reaction`, what its products gain `reaction → wet`, and what it draws from the environment
+enters from `reservoir[name]`, a reservoir species being a label of the ledger like a substance. A
+reaction conserves total mass, not each substance's, so the balance of `reaction` summed over its
+labels is zero, to the same residual. Residual at most 1e-12 of the mass present.
 (VISION §4 says volume. The contract books mass: a curing oil takes up oxygen and shrinks, so volume
 is not conserved and mass is.)
 
@@ -135,15 +139,22 @@ name
 eps            dielectric function over wavelength              how it meets light
 morph          morphology, or none for a continuous phase       size distribution, shape, structure
 rho            density
-thermo         its terms in the free energy                     volatility, surface tension, interactions, wetting
+thermo         its terms in the free energy                     volatility, surface tension, interactions, wetting, formation
 rheo           its terms in the dissipation potential           viscosity, packing, yield, mobility
-reactions      what it becomes: stoichiometry by mass, a free energy of reaction, a rate   cure, coalescence, dissolution
+reactions      what it becomes: stoichiometry by mass, a rate, kinetic orders, a free energy of reaction   cure, coalescence, dissolution, growth
 reservoir      finite energy an impossible substance may draw   0 for every admissible substance
 prov           provenance of each field
 ```
 
 The engine reads no number about a substance that is not one of these or derived from them by a map
 in §4.3. The order of substances in a world has no meaning.
+
+A reaction's free energy is not typed where it can be derived. Where every substance of its
+stoichiometry gives a formation free energy, the free energy of reaction is their stoichiometric
+sum, so that the reactions of a world agree with one state function, and a value typed beside a
+derivable one is refused. A reaction may declare a kinetic order in any substance or reservoir
+present, and the molar mass of its extent; with no order declared its rate is first order in the
+reacting substance alone.
 
 **4.2 Admissibility.** Each law is a named predicate that returns pass or fail with a measured
 shortfall.
@@ -174,7 +185,7 @@ surface(film, bands)       index of the top interface [B,H,W]; rms roughness [H,
 ground_optical(ground, bands)   K, S, host index of the ground's body, to its depth   the same maps, on a porous solid
 ground_surface(ground, bands)   index and roughness of the ground's top interface
 density(film)              ρ [H,W], kg/m³                             volumes add
-viscosity(film)            η [H,W], Pa s                              liquids by a stated mixing rule; particles by Krieger-Dougherty
+viscosity(film)            η [H,W], Pa s                              liquids by a stated mixing rule; a glass by a stated rule over every liquid present; particles by Krieger-Dougherty
 yield_stress(film)         τ_y [H,W], Pa                              from loading against packing
 packing(film)              φ_m [H,W]                                  from the morphologies present
 diffusivity(film)          D [S,H,W], m²/s                            Stokes-Einstein in the film's viscosity
@@ -185,12 +196,17 @@ surface_tension(film)      γ [H,W], J/m²                              from the
 exchange(film, env)        k [S,H,W], m/(Pa s); the reservoir's potential [S], J/m³; the film's activity   against the environment
 wetting(film, ground)      spreading coefficient [H,W], J/m²; wetting length [H,W], m
 sorption(film, ground)     suction [S,H,W], Pa; rate coefficient [S,H,W], m/(Pa s)   into the ground's pores
-reactions(film, env)       per reaction: rate of extent, 1/s           from the substances' reactions and the reservoirs
+reactions(film, env)       per reaction: rate of extent, 1/s; affinity, J/kg   from the substances' reactions and their orders, the reservoirs, and the encounter rate
 ```
 
 Every map is element-wise over cells (a cell's answer depends on that cell alone) and finite on
 empty cells, so the world may call it on a window or on a compacted list of cells. A resistance
 (viscosity, yield stress) may be +∞ where a cell holds nothing that can flow, meaning zero mobility.
+
+Glass is a property of the mixture. A liquid is not a solvent because it is not the binder: whether
+it plasticises a glass-former or is one is read from its own description. Where at most one liquid
+present declares glass behaviour, the map is bit-identical to the rule for one binder and its
+solvent (O8).
 
 `K` and `S` are per unit of the film's `h`, so `K h` is the optical depth whatever voids the film
 has, and `S` is the two-flux scattering coefficient with the asymmetry already taken. A map that
@@ -245,6 +261,23 @@ Sorption into the ground's pores. Cure as a reaction with a reservoir. Dissoluti
 substances into a liquid that takes them. Viscous flow with a yield stress, which is a `Ψ*` flat near
 zero force.
 
+**Reactions.** A reaction is a term of F, the formation free energies of what it consumes and makes
+with the potentials of the reservoirs it draws, and a term of Ψ* in its affinity: convex, zero at
+zero affinity and smooth through it, so that the rate falls to zero continuously as the reaction
+comes to equilibrium. The rate of extent is the description's constant times the reacting mass
+times the activity of each substance it declares an order in, raised to that order; where a
+substance of positive order is absent the rate is exactly zero. A reaction that needs two things
+to meet runs no faster than they diffuse together: its chemical rate is combined in series with
+their encounter rate from `diffusivity`, so in a glass it stops, and a reaction of one thing alone
+does not. The step knows a reaction's stoichiometry, energy and rate, and not what it is for.
+
+**Interfaces.** Liquids that demix are parted by walls that cost energy: a term of F in the gradient
+of composition, assembled on faces by the world. It is not a map (§4.3's maps are element-wise).
+The energy of a wall per unit length is the pair's interfacial tension, from their descriptions,
+times the thickness of the film it crosses. Its width is a declared regularisation: results
+converge as `dx` is refined, at a stated order, and the derivation says to what. Until the term is
+built the pattern of a demixing film is not converged, and every account of one says so.
+
 **Obligations on the step.** Each is a test.
 
 ```text
@@ -267,6 +300,37 @@ it can no longer flow. The matter moves from `wet` to `stratum[k]`, the free ene
 moves from `stored` to `frozen`, and nothing is dropped. A stratum is not thermodynamically dead:
 the potentials of the top stratum's substances stay in F, and whether it gives matter back to a
 liquid above it is decided by the dissolution term, from descriptions.
+
+**Living paint** names a region of behaviour, as watercolour does: a paint whose pigment makes more
+of itself from food, in a film that dries to a glass and can be woken. It is three descriptions
+under the laws above (`docs/LIVING.md`), and no code may know that a substance is alive. Its
+obligations, each a test:
+
+```text
+L1  zero           with no living substance present and no reaction declaring an order, every array and every receipt is
+                   bit-identical to goo before the work: the recorded baseline (docs/living/baseline.json), re-recorded
+                   only where a law that every substance gained changes a scene, with the cause written beside it
+L2  no generation  a film holding food and no body never holds body: exactly zero, for any dt and dx
+L3  closed world   a living film over a finite underpainting, with no ports and a sealed atmosphere: mass moves only by
+                   stoichiometry, F only falls, and transport, growth, decay and dissolution each dissipate a
+                   non-negative amount computed from its own flux and force
+L4  threshold      with food level with waste nothing moves (O4); otherwise body spread below a threshold decays and
+                   above it grows, and the threshold agrees with the one derived from the descriptions within a stated factor
+L5  one size       seeds differing tenfold in mass settle to one drop within 1 %, and the matter ledger shows its body
+                   replaced in a stated time while its size holds
+L6  refinement     the steady drop's radius and the spacing of dots on a uniform feed, in metres, converge in dx and dt
+                   at a stated order
+L7  fixing         a living film dried by the air and retired is bit-identical over any wait; a film held by a privileged
+                   clock and released continues exactly as a fork that was never held; scaling the clock rescales time
+                   for reactions as for everything else
+L8  waking         water flooded over a retired living film brings it back through dissolution, and growth resumes;
+                   matter and energy close across retirement and return
+L9  drying         a soup below threshold when wet is dried at three stated rates; the test records whether it ignites,
+                   by what mechanism, and how far a dried-and-woken history departs from one never dried. Either
+                   answer passes; an unrecorded one does not
+```
+
+These are not the rungs L0 to L6 of the vision's ladder (§12).
 
 ## 7. Light
 
@@ -360,6 +424,7 @@ converges to, which is tested from outside both (`tests/limits/`).
 
 Mechanistic: this behaviour is generated by this declared world. Behavioural: it lies within a
 stated distance of a named reference. Forbidden: that goo reproduces the chemistry of any product.
+Living paint is a mechanistic claim only: nothing says goo models any organism.
 Negative results and disagreements with classic are kept in `docs/NEGATIVE.md`.
 
 ## 12. Status
@@ -390,6 +455,12 @@ K3  ports, the first bodies, journal, replay, clocks                         bui
 K4  the lab and observers                                                    built; owner's tests pass (tests/lab/, tests/observe/); not yet refereed
     owed: the observer's fit is unverified and the daylight is a 6504 K blackbody; no gain saturation; no coalescence
     term for latex; known wrong results are listed in docs/LAB.md §8
+K5  reactions in the step with orders and an encounter limit; glass as a property of the mixture; interfaces between
+    demixing liquids; living paint (§6, L1 to L9)                              contract only. Checkpoint C0 of
+    docs/LIVING.md is in: five baseline scenes and their digests are recorded (studies/living/,
+    docs/living/baseline.json) and compared by tests/contract/test_L1_baseline.py. Nothing else is built: every
+    clause of §3, §4 and §6 that names a reaction's orders, formation free energies, the mixture's glass, the
+    encounter rate or an interface is owed, in the order docs/LIVING.md gives
 ```
 
 On the vision's ladder: L0 is to be re-earned by K0 and K1 (O1, O5, O6); L1 is K1; L2 is K0 with K1;
@@ -409,6 +480,8 @@ referee                    tests/contract/, tests/limits/, tests/oracle/, docs/N
 ports, journal, clocks     goo/ports/, goo/journal/, tests/ports/, tests/journal/, docs/PORTS.md, docs/JOURNAL.md   second wave
 lab and observers          goo/lab/, goo/observe/, tests/lab/, tests/observe/, docs/LAB.md, docs/OBSERVE.md   second wave
 performance                docs/PERFORMANCE.md, bench/ (prototypes and benchmarks; not part of the package)
+living paint               docs/LIVING.md, docs/living/, studies/living/, tests/living/. Its three descriptions are the
+                           substance owner's, made to this owner's table; its laws are their owners'           third wave
 lead                       SPEC.md, AGENTS.md, README.md, goo/units.py, goo/evidence.py, goo/ledger.py, goo/film.py,
                            tests/test_shared.py, tests/test_layering.py, integration
 ```

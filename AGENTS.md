@@ -19,7 +19,8 @@ Read `SPEC.md` first. It is the contract; the code implements it. `docs/VISION.m
 - **Ledgers.** Every operation that changes or reads the world returns a `goo.ledger.Receipt` with
   its entries and closure residuals. A quantity that closes an identity by being its remainder is
   named as one (`dissipated[numerical]`) and its sign is tested.
-- **Obligations are tests.** Each numbered obligation in `SPEC.md` (O1 to O8, G1 to G7) has a test
+- **Obligations are tests.** Each numbered obligation in `SPEC.md` (O1 to O8, G1 to G7; L1 to L9 as
+  `docs/LIVING.md` builds them) has a test
   named after it. A test that cannot pass yet is marked `xfail` with the reason, never weakened.
 - **Negative results** go in `docs/NEGATIVE.md` with their cause. A disagreement with classic is
   recorded, not tuned away.

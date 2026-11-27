@@ -147,7 +147,9 @@ droplets, seed, pieces, cells retired, retries).
    Jacobians, is evaluated with positive amounts raised to at least 1e-250 m; f and μ are the true ones. The
    bench itself does not apply the guard; the ports tests use scenes the world steps without it.
 5. **Thin fronts**: flow puts films of 1e-13 m and less into cells next to a front in one step. Sources lay flat
-   footprints (§2) so that they do not add to it.
+   footprints (§2) so that they do not add to it. Since the world's rule for sub-molecular amounts
+   (docs/DYNAMICS.md, R7) a flood tapered over 1 mm steps: `tests/ports/test_ports.py::test_a_tapered_flood_steps`
+   passes and is no longer marked `xfail` (seen 2026-11-27). The tapering profiles of §2 have not been tried again.
 6. **Thick pours are slow**: a pour of 20 uL along a 2 mm wide, 11 mm path (0.9 mm of film, slope 0.56) took 423 s
    on 48 x 64 cells; the same pour of 2 uL took 0.9 s. Pours of a few tens of micrometres are the first rung's
    domain anyway (the thin-film slope flag fires above 0.1).

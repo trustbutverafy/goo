@@ -1,0 +1,48 @@
+{
+ "environment": {
+  "machine": "x86_64",
+  "system": "Linux",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "numba": "0.68.1"
+ },
+ "commit": "163e0e5",
+ "scenes": {
+  "paste": {
+   "digest": "b9c21527b4b8b56cf439653a7359c2b96ba3d3571a2dbfbd4f47103f4da06e8c",
+   "receipts": "ffb735de10b92daa519773555afbf4da46b4811711afc52bc78d62bda0300e47",
+   "entries": 5,
+   "t": 1200.0,
+   "changes_at": null
+  },
+  "meeting": {
+   "digest": "9621f4c7627394d81ef69689e56198cc1d3810505d7f54b802d29bb3e1e2c6f8",
+   "receipts": "57df4e0d21c705b27cd760bebb716655bae31863a96911c78e65a8d4bec23fb9",
+   "entries": 7,
+   "t": 20.0,
+   "changes_at": null
+  },
+  "tilt": {
+   "digest": "c076b1715fcb611ed8da886b08bf103dd2070748b2b780e966b31f30b302e175",
+   "receipts": "776ea4558f6b200edb00c574ceb7da5e4e76ec71d57a61d7a5df81885d45ed8b",
+   "entries": 5,
+   "t": 30.0,
+   "changes_at": null
+  },
+  "strata": {
+   "digest": "5dd2cb0a7b1c3740bca6bca1d3b20054df566e5b24f705261dbc2f69dcafcf91",
+   "receipts": "82d1fd77dbd11d341e318f5a54df77b943e3800622f80bc5e0940d0f576d3fac",
+   "entries": 10,
+   "t": 30.0,
+   "changes_at": "C4"
+  },
+  "oil": {
+   "digest": "2e185694bfe526e4f39c0cd2ecb9ce8fcc0d1640ed987b1186331fb60514abbb",
+   "receipts": "12eef82f0838a1509d157d2eb4e86775aea3311dc92105de5bcb74d5a5def682",
+   "entries": 4,
+   "t": 600.0,
+   "changes_at": "C3"
+  }
+ }
+}
