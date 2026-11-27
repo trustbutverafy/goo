@@ -86,7 +86,9 @@ water's molecules by the liquid's whole viscosity, which overdoes it in a polyme
 - Speed: listed with its measured costs in `crates/goo-world/src/lib.rs`. Also: a paint's modes worked once for a
   composition and not once for a cell; stacks that have not changed kept; the pigments' tables kept on disk (they
   take 4 to 6 s a pigment and make the test stages slow).
-- Flow (multigrid; its physics settled first), then ports, the journal and replay, and an app.
+- Flow (multigrid; its physics settled first), then ports, the journal and replay, and an app. The painter's surface
+  (worlds by name, acts, looks, clocks, and an MCP that carries them) is designed in `docs/SURFACE.md`, a position not
+  yet argued; it puts the ports that need no flow, and the journal, before flow.
 - The contract (`SPEC.md`) rewritten for the Rust, with the two decisions above that are not yet in it.
 - Light: sources (glow), then gain, which needs absolute units, a nonlinear solve and a law that drains a
   reservoir; thin-film interference; light bleeding sideways; cast shadows; the surface of an underbound film.

@@ -22,7 +22,7 @@ reactions                               none                                    
 an interface between demixed liquids    none: a demixed pattern is the grid's                   R3
 food, body, waste                       none: water, gum arabic, rutile, hematite               R4
 strata, retirement, dissolution         none: a panel is one film                               R7
-acts, a journal, replay                 none: a scene is Rust code                              recommended at R0 (below), not yet decided
+acts, a journal, replay                 none: a scene is Rust code                              designed in docs/SURFACE.md, not yet argued
 flow                                    none, owed (docs/RUST.md)                               living paint does not wait for it; what it leaves out is said at R5
 a picture                               goo-light and goo-substance's look, in a window         a sheet needs an image written to a file: R0
 ```
@@ -100,7 +100,10 @@ the build service           cargo xtask ci passes here; three benchmarks ran ove
 The first draft of this sheet said under its second look that the thin wash had dried, at 120 s. The map beside it
 showed it had not. Every caption is now worked from the cells it describes.
 
-The journal was asked about at R0's acceptance. Recommended, and not yet decided: the acts R7 and R8 need (lay,
+The journal was asked about at R0's acceptance, and the lead's answer (2026-11-27) is a journal with an MCP on it,
+designed before it is built and fully expressive as early as it can be. The design is `docs/SURFACE.md`: a
+position, not yet argued. It proposes two checkpoints of its own, J0 and J1, before R2. Until it is settled the
+plan below stands, and what was recommended first is kept for the record: the acts R7 and R8 need (lay,
 dry, retire, spray) are written as functions that return receipts, and the journal that names them comes just
 before R10, so that the picture is made from one.
 
