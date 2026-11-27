@@ -396,10 +396,6 @@ class World:
             report["solver iterations"] = float(self._stats.get("solver iterations", 0))
             report["solver tolerance"] = RTOL
             report["solver fallbacks"] = float(self._stats.get("solver fallbacks", 0))
-            # the flow substep's systems (flowmg.py): how many were solved without a factorisation, how many of them
-            # with a cell giving all it holds (constrained), and how many of those fell back to one
-            for k in ("flow multigrid solves", "flow constrained solves", "flow constrained fallbacks"):
-                report[k] = float(self._stats.get(k, 0))
 
         # how diffusion was solved (DYNAMICS.md §4.2a): by the ray, or by the Newton where the ray fell short
         for k in ("diffusion rays", "diffusion fallbacks", "max diffusion ray shortfall"):

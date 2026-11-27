@@ -104,10 +104,9 @@ class Maps:
 
 def normalise_initial(initial):
     """The initial state's description as JSON with defaults filled: size [W, H] in cells, dx (m), ground (name and
-    any overrides), substances (library names, in order), air, bands, seed, solver ("exact", the reference, or
-    "iterative": SPEC §3)."""
+    any overrides), substances (library names, in order), air, bands, seed."""
     d = dict(initial)
-    unknown = set(d) - {"size", "dx", "ground", "substances", "air", "bands", "seed", "solver"}
+    unknown = set(d) - {"size", "dx", "ground", "substances", "air", "bands", "seed"}
     if unknown:
         raise ValueError(f"initial: unknown keys {sorted(unknown)}")
     if "size" not in d or "substances" not in d:
@@ -124,11 +123,8 @@ def normalise_initial(initial):
     if len(set(subs)) != len(subs):
         raise ValueError("initial: a substance is listed twice")
     air = dict({"humidity": 0.5, "temperature": "20 C"}, **d.get("air", {}))
-    solver = d.get("solver", "exact")
-    if solver not in ("exact", "iterative"):
-        raise ValueError("initial: solver is 'exact' or 'iterative'")
     return dict(size=[W, H], dx=d.get("dx", "0.25 mm"), ground=g, substances=subs, air=air, bands=d.get("bands", {}),
-                seed=int(d.get("seed", 0)), solver=solver)
+                seed=int(d.get("seed", 0)))
 
 
 def build(initial):
@@ -145,7 +141,7 @@ def build(initial):
         act["water"] = quantity(air["humidity"], "number", "air.humidity")
     env = Environment(T=quantity(air.get("temperature", "20 C"), "temperature", "air.temperature"), activity=act)
     subs = tuple(library.get(s) for s in initial["substances"])
-    w = World(Maps(), subs, ground, dx, env, solver=initial.get("solver", "exact"))
+    w = World(Maps(), subs, ground, dx, env)
     b = Bench(w)
     b.ground_description = gdesc
     return b

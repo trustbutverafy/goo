@@ -10,11 +10,8 @@ Owner: ports, journal and clocks. Code: `goo/journal/`. Tests: `tests/journal/`.
 ```text
 initial  {"size": [W, H] cells, "dx": "0.25 mm", "ground": "paper" | {"name": ..., "porosity": ..., "pore_radius": ...,
           "depth": ..., "solid": ...}, "substances": [library names], "air": {"humidity": 0.5, "temperature": "20 C",
-          "activity": {...}}, "bands": {"step": ..., "ir": [...]}, "seed": 0, "solver": "exact" | "iterative"}
+          "activity": {...}}, "bands": {"step": ..., "ir": [...]}, "seed": 0}
 ```
-
-`solver` is the world's (SPEC §3): `exact`, the default and the reference, or `iterative`. It is part of the initial
-description, so a journal replays under the solver it was made with.
 
 The world's substances are fixed when the session starts (the World takes its substance list at construction):
 list every substance any paint will use.

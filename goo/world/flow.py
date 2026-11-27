@@ -2,7 +2,6 @@
 import numpy as np
 import scipy.sparse as sp
 from goo.world.linsolve import Factor, SolveFailed
-from goo.world.flowmg import Cycle, Solver as MGSolver
 from goo.world.common import Reject, coeff, mixing, mixing_potentials, dF_grav, dF_cap, dF_wet, mu_wet
 from goo.world.grid import capillary_pressure
 
@@ -161,35 +160,19 @@ def flow(ctx, q, dt):
             Cr = (P.T @ sp.diags(Ma * oa)) @ (C.T @ Hm) / dx
             Dr = -sp.diags(np.asarray(P.T @ Ma).ravel())
             r2 = capc[scells] - P.T @ (Ma * oa * G0)
-            if ctx.solver == "iterative":
-                # the multipliers eliminated (Dr is diagonal and negative: every saturated cell has a free face out):
-                # (A - Bm Dr^-1 Cr) dy = rhs - Bm Dr^-1 r2, solved like the unconstrained system (flowmg.py), its
-                # preconditioner the cycle of A
-                Di = sp.diags(1.0 / Dr.diagonal())
-                alpha = (gn * (rho1 + a) ** 2 / (4 * a), 0.0, 0.0) if one_rho else (gn * a / 4, gn / 4, gn / (4 * a))
-                cyc = Cycle(G, cells, act, Ma, rd, capf, ctx.gam_f[capf] / dx ** 2, dt / dx ** 2, alpha, not one_rho)
-                dy = MGSolver(Asys - Bm @ Di @ Cr, cyc, ctx.stats, constrained=True).solve(rhs - Bm @ (Di @ r2))
-                lam_s = Di @ (r2 - Cr @ dy)
-            else:
-                Afull = sp.bmat([[Asys, Bm], [Cr, Dr]], format="csc")
-                bb = np.concatenate([rhs, r2])
-                lu = Factor(Afull, ctx.solver, ctx.stats)
-                sol = lu.solve(bb)
-                if lu.mode == "exact":
-                    sol = sol + lu.solve(bb - Afull @ sol)           # one step of refinement
-                dy, lam_s = sol[:nn], sol[nn:]
+            Afull = sp.bmat([[Asys, Bm], [Cr, Dr]], format="csc")
+            bb = np.concatenate([rhs, r2])
+            lu = Factor(Afull, ctx.solver, ctx.stats)
+            sol = lu.solve(bb)
+            if lu.mode == "exact":
+                sol = sol + lu.solve(bb - Afull @ sol)           # one step of refinement
+            dy, lam_s = sol[:nn], sol[nn:]
         else:
             Ac = Asys.tocsc()
             Ac.sort_indices()
             key = (Ac.shape, Ac.indptr.tobytes(), Ac.indices.tobytes(), Ac.data.tobytes())
             if cache.get("key") != key:                 # the same matrix bit for bit: the same factors
-                if ctx.solver == "iterative":
-                    # no factorisation: GMRES preconditioned by multigrid on the pressure form (flowmg.py)
-                    alpha = (gn * (rho1 + a) ** 2 / (4 * a), 0.0, 0.0) if one_rho else (gn * a / 4, gn / 4, gn / (4 * a))
-                    cyc = Cycle(G, cells, act, Ma, rd, capf, ctx.gam_f[capf] / dx ** 2, dt / dx ** 2, alpha, not one_rho)
-                    cache["key"], cache["lu"] = key, MGSolver(Ac, cyc, ctx.stats)
-                else:
-                    cache["key"], cache["lu"] = key, Factor(Ac, ctx.solver, ctx.stats)
+                cache["key"], cache["lu"] = key, Factor(Ac, ctx.solver, ctx.stats)
             dy, lam_s = cache["lu"].solve(rhs), np.zeros(0)
         lam = np.zeros(N)
         lam[scells] = lam_s
