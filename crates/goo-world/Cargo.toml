@@ -1,0 +1,15 @@
+[package]
+name = "goo-world"
+version = "0.0.1"
+description = "The world's steps. So far: a cell exchanging a volatile with the air, and liquids diffusing over a panel of tiles."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "goo-world-bench"
+path = "src/bin/bench.rs"
+
+[dependencies]
+goo-core = { path = "../goo-core" }
+goo-law = { path = "../goo-law" }

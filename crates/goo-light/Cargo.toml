@@ -1,0 +1,14 @@
+[package]
+name = "goo-light"
+version = "0.0.1"
+description = "Light in a painting: every layer one kind of operator on a beam and several diffuse directions, composed by one product."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "goo-light-bench"
+path = "src/bin/bench.rs"
+
+[dependencies]
+goo-law = { path = "../goo-law" }

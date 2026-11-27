@@ -1,0 +1,4 @@
+# The window is built for the machine it runs on, so that the core's steps work four cells at a time (AVX2) in it
+# as they do in the benchmarks. The build service builds it with the same flags.
+[build]
+rustflags = ["-C", "target-cpu=native"]

@@ -1,0 +1,9 @@
+# name  threads  ns per cell and step at most, on the Intel i9-9880H Mac, built for that CPU (about 1.5 times what was measured)
+# The panel's diffusion step with its faces four cells at a time (AVX2): two test liquids; and those with one population of particles.
+# Measured 2026-11-17 on a busy machine (load 3 to 4): two liquids 124 on one thread at 256 x 256, 137 at 1,024 x 768 and
+# 17 on all sixteen threads; with particles 197 on one thread and 31 on sixteen. (One cell at a time it was 250, 31; 361, 47.)
+diffuse-2-small     1     190
+diffuse-2-panel     1     205
+diffuse-2-panel     all   26
+diffuse-2-1-panel   1     300
+diffuse-2-1-panel   all   46

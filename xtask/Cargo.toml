@@ -1,0 +1,8 @@
+[package]
+name = "xtask"
+version = "0.0.1"
+description = "goo's build service: one build at a time, the same checks every time, every run recorded. No dependencies."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false

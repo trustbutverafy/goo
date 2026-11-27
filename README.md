@@ -9,6 +9,8 @@ and everything the engine uses is derived from that description. Known pigments 
 space. So are substances nobody has made, and substances that cannot exist, each labelled with the
 law it breaks. Three ledgers (matter, energy, light) account for every operation.
 
+- **goo is being replaced by a Rust implementation**, on branch `rust`: `docs/RUST.md` says where that stands and
+  how to build, check and look at it. Until it is done, what follows describes the Python, which is its measuring stick.
 - `SPEC.md` is the contract. Its §12 says what exists today, which is not much yet.
 - `docs/VISION.md` gives the reasons. `docs/MATTER-SPEC.md` is the decision about substances.
 - `docs/HANDOFF.md` is where things stand: how to run it, what was measured, what is next, what is known wrong.

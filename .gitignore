@@ -5,3 +5,6 @@ __pycache__/
 *.pkl
 *.npz
 .pytest_cache/
+target/
+view/target/
+.DS_Store

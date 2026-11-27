@@ -1,0 +1,9 @@
+# name  threads  ns per cell at most, on the Intel i9-9880H Mac, built for that CPU (about 1.5 times what was measured)
+# On a block of 1,024 cells that stays in cache, one thread, with the best lanes (AVX2, four cells).
+# Measured 2026-11-16: hand 9.2, exact 22.8, written 9.5, curvature 5.6 at three substances; 45.9, 229, 42.4, 35.9 at eight.
+written-3-block     1   14
+curvature-3-block   1   9
+written-8-block     1   64
+curvature-8-block   1   54
+# the hand-written form is the bar the written one must stay near; the exact one is the truth and may be slow
+hand-3-block        1   14

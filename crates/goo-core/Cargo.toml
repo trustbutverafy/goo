@@ -1,0 +1,11 @@
+[package]
+name = "goo-core"
+version = "0.0.1"
+description = "goo's core: work over cells on any number of threads with the same bits. No dependencies."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "goo-bench"
+path = "src/bin/bench.rs"
