@@ -461,10 +461,22 @@ books its ΔF as `work[environment]`. `fork()` copies the state and both ledgers
 ## 9a. Solvers, advance, settle
 
 *Solvers* (SPEC §3). `exact` factorises every system (SuperLU) and is the reference: O3 by construction.
-`iterative` solves the same systems with GMRES, preconditioned by an incomplete LU, to a relative residual
-of 1e-10 within a fixed budget; a solve that misses it is factorised instead (counted as a fallback). The
-systems are assembled on the active set in canonical order, so the iterates are the same in a window and
-on the panel (O5, O6 hold, tested). D_num's sign holds to the tolerance; receipts report `max solver
+`iterative` solves the same systems with GMRES to a relative residual of 1e-10 within a fixed budget (two
+restarts of 40); a solve that misses it is factorised instead (counted as a fallback). Its preconditioner is
+one V-cycle of geometric multigrid on the pressure form of the flow system (`flowmg.py`): with w = H δy the
+fourth-order system (I + c K H) δy = b is second order in (δy, w), and a block solve per cell over (δh, δm, w_A)
+smooths it (red-black Gauss-Seidel, compiled; coarse levels rediscretised; every count fixed). With one density
+the block is the 2 x 2 of `bench/flow_mg.py`. Where cells give all they hold, their multipliers are eliminated
+(the block D of the bordered system is diagonal and negative) and the reduced system
+(A − B D⁻¹ C) δy = b − B D⁻¹ r is solved the same way, with the cycle of A as its preconditioner; that
+preconditioner ignores the constraint, and those are the solves that fall back (measured on 96 x 96 and
+128 x 128 panels of a sprayed film: 1 fallback in 93 and 1 in 85 solves without a constraint, 5 in 15 and 9
+in 20 with one). The
+incomplete LU this replaces cost about what a factorisation costs and ran GMRES on top of it (measured: four
+to nine times slower than `exact`). The systems are assembled on the active set in canonical order, and the
+multigrid's levels live on the active cells' bounding box grown to multiples of 2^K in absolute panel
+coordinates, K set by the box alone, so the iterates are the same in a window and on the panel (O5, O6 hold,
+tested: `tests/world/test_world_flowmg.py` and every world test under both solvers). D_num's sign holds to the tolerance; receipts report `max solver
 residual`, `solver iterations`, `solver fallbacks`; a negative D_num beyond rounding is flagged. Where a
 frozen choice of the step (a face's orientation, an entering amount kept or dropped) is decided on a number
 the solver knows only to its tolerance, the two solvers can take different admissible steps, which differ

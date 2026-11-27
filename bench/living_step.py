@@ -210,6 +210,7 @@ def dt_study(refinement=2, duration=3000.0, dts=(16.0, 8.0, 4.0, 2.0, 1.0, 0.5),
 
 
 SEALED = {"name": "calcite", "porosity": 0.0, "pore_radius": "1 um", "depth": "100 um"}
+STATS = {}          # (solver, cells) -> the solver's counts in the last receipt of goo_step_cost
 
 
 def goo_step_cost(sizes=(32, 48, 64, 96, 128), dx=0.05e-3, duration=20.0, seed=7, budget=600.0, solver=None):
@@ -217,30 +218,19 @@ def goo_step_cost(sizes=(32, 48, 64, 96, 128), dx=0.05e-3, duration=20.0, seed=7
     flooded over a sealed panel, a second paint sprayed over all of it (droplets of 0.12 mm, journalled seed), then
     `duration` seconds of world time in humid air, through the journal. Not a living film: no reaction, no interface
     term, so a living step costs at least this. [(cells, steps, s per step)]; stops when a size takes over `budget` s.
-    solver: None for the session's own (`exact`: a session cannot choose), or "iterative", set as the world's default
-    for the measurement the way tests/world/world_scenes.py does."""
+    solver: "exact" (the reference) or "iterative", given to the session in its initial description."""
     import warnings
     from goo.journal import Session
-    from goo.world import World
     warnings.filterwarnings("ignore", category=RuntimeWarning)
-    init = World.__init__
-    if solver is not None:
-        def patched(self, *a, **kw):
-            kw.setdefault("solver", solver)
-            init(self, *a, **kw)
-        World.__init__ = patched
-    try:
-        return _goo_step_cost(Session, sizes, dx, duration, seed, budget, solver or "exact")
-    finally:
-        World.__init__ = init
+    return _goo_step_cost(Session, sizes, dx, duration, seed, budget, solver or "exact")
 
 
 def _goo_step_cost(Session, sizes, dx, duration, seed, budget, label):
     out = []
     for n in sizes:
         s = Session(dict(size=[n, n], dx=f"{dx * 1e3:.6g} mm", ground=SEALED,
-                         substances=["water", "gum_arabic", "hematite", "ultramarine"], air={"humidity": 0.95}),
-                    keep=0, atomic=False)
+                         substances=["water", "gum_arabic", "hematite", "ultramarine"], air={"humidity": 0.95},
+                         solver=label), keep=0, atomic=False)
         side = n * dx
         for a in [{"act": "paint", "name": "red", "recipe": {"water": 0.85, "gum_arabic": 0.10, "hematite": 0.05}},
                   {"act": "paint", "name": "blue", "recipe": {"water": 0.85, "gum_arabic": 0.10, "ultramarine": 0.05}},
@@ -258,6 +248,7 @@ def _goo_step_cost(Session, sizes, dx, duration, seed, budget, label):
         wall = time.perf_counter() - w0
         steps = int(r.report.get("steps", 0))
         out.append((n * n, steps, wall / max(steps, 1)))
+        STATS[(label, n * n)] = {k: v for k, v in r.report.items() if k.startswith(("solver", "flow", "max solver"))}
         print(f"goo  {label:9s} {n:4d} x {n:<4d} {steps:4d} steps  {wall / max(steps, 1):8.3f} s a step  ({wall:.0f} s)", flush=True)
         if wall > budget:
             break
@@ -311,5 +302,69 @@ def main(out_dir="out/bench"):
     print("written", out / "living_step.json")
 
 
+
+
+def solver_study(out_dir="out/bench", sizes=(32, 48, 64, 96, 128, 256), duration=20.0, last_duration=5.0):
+    """goo's step on the film of `goo_step_cost` under both solvers, to out/bench/flow_solver.json: seconds a step
+    and the solver's counts at each size, and the look of one panel under each solver (their largest difference in
+    8-bit sRGB). The largest size runs for `last_duration` seconds of world time."""
+    import json
+    import pathlib
+    import warnings
+    from goo.journal import Session
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    goo_step_cost(sizes=(32,), duration=2.0, solver="iterative")            # compile and cache the kernels first
+    rec = {"sizes": list(sizes)}
+    for solver in ("iterative", "exact"):
+        rows = []
+        for n in sizes:
+            (cells, steps, sec), = goo_step_cost(sizes=(n,), duration=last_duration if n == sizes[-1] else duration,
+                                                  solver=solver, budget=1e9)
+            rows.append(dict(cells=cells, steps=steps, seconds=sec, **STATS[(solver, cells)]))
+        rec[solver] = rows
+    (pathlib.Path(out_dir) / "flow_solver.json").write_text(json.dumps(rec, indent=1))
+    print("written", pathlib.Path(out_dir) / "flow_solver.json")
+    return rec
+
+
+def solver_looks(n=96, dx=0.05e-3, duration=20.0, seed=7, out_dir="out/bench"):
+    """The film of `goo_step_cost` on n x n cells after `duration` seconds under each solver: the two looks (8-bit
+    sRGB) to out/bench/flow_solver_looks.npz."""
+    import pathlib
+    import warnings
+    from goo.journal import Session
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    imgs = {}
+    for solver in ("exact", "iterative"):
+        s = Session(dict(size=[n, n], dx=f"{dx * 1e3:.6g} mm", ground=SEALED,
+                         substances=["water", "gum_arabic", "hematite", "ultramarine"], air={"humidity": 0.95},
+                         solver=solver), keep=0, atomic=False)
+        side = n * dx
+        for a in [{"act": "paint", "name": "red", "recipe": {"water": 0.85, "gum_arabic": 0.10, "hematite": 0.05}},
+                  {"act": "paint", "name": "blue", "recipe": {"water": 0.85, "gum_arabic": 0.10, "ultramarine": 0.05}},
+                  {"act": "fill", "vessel": "cup", "paint": "red", "volume": "50 mL"},
+                  {"act": "fill", "vessel": "gun", "paint": "blue", "volume": "50 mL"},
+                  {"act": "hold", "region": "all"},
+                  {"act": "flood", "vessel": "cup", "region": "all", "thickness": "20 um"},
+                  {"act": "spray", "vessel": "gun", "path": {"points": [[side / 2, side / 2]], "units": "m"},
+                   "flow": f"{10e-6 * side * side * 1e9:.6g} uL/s", "duration": "1 s",
+                   "cone_radius": f"{side * 1e3:.6g} mm", "droplet_size": "0.12 mm", "seed": seed},
+                  {"act": "release"}]:
+            s.do(a)
+        if solver == "exact":
+            imgs["laid"] = s.look().image
+        s.do({"act": "wait", "duration": f"{duration:g} s"})
+        imgs[solver] = s.look().image
+    np.savez_compressed(pathlib.Path(out_dir) / "flow_solver_looks.npz", **imgs)
+    d = np.abs(imgs["exact"].astype(int) - imgs["iterative"].astype(int))
+    print(f"looks under the two solvers differ by at most {int(d.max())} of 255 ({(d > 0).mean() * 100:.2f} % of values)")
+    return imgs
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["solvers"]:
+        solver_looks()
+        solver_study()
+    else:
+        main()

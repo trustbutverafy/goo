@@ -10,7 +10,7 @@ every substance has. Nothing in the kernel may know that a substance is alive, a
 (SPEC §11). The behaviour was first seen in a prototype outside goo, on a lattice with guessed constants; goo owes
 that prototype no agreement, and every disagreement goes in `docs/NEGATIVE.md` with its cause.
 
-Status: **C0 is accepted (2026-11-27). C1 is in, awaiting acceptance at gate Q1. Nothing else is built.**
+Status: **C0 and C1 are accepted (2026-11-27). Gate Q1 was answered no: performance goes first (§5). P1 is in, awaiting acceptance. Nothing of C2 to C14 is built.**
 
 ## 1. Checkpoints
 
@@ -23,7 +23,7 @@ and every checkpoint reruns C0's scenes and says whether their digests still mat
 ```text
      checkpoint                    owner                     adds                                                      state
 C0   Baseline                      lead                      the contract amended; five scenes and their digests       accepted
-C1   Budget                        performance               a reacting, demixing step in bench/; what a picture costs   in
+C1   Budget                        performance               a reacting, demixing step in bench/; what a picture costs   accepted
 C2   Glass rule                    substance                 glass as a property of the mixture (SPEC §4.3)
 C3   Reactions in the step         substance, dynamics       formation free energies; a smooth rate law; cure as a term of F and Ψ*
 C4   Dissolution                   dynamics, journal         the top stratum's mixing energy in F; stratum to liquid
@@ -161,3 +161,51 @@ What it says:
   C8's table of constants is where that is chosen.
 - **A cell is set by the interface, not by the stroke.** Ten cells to a stroke, as the prototype had, leaves this
   toy's interface one cell wide, and its pattern is then the grid's.
+
+## 5. The performance lane (gate Q1: no)
+
+The lead answered Q1 on 2026-11-27: a day for a 2 cm picture is not a time worth waiting, and the performance work
+comes before C2, because what it builds informs C5 and C6 (an interface term is a fourth-order solve of the same
+kind as the flow's). The lane's checkpoints, each with a sheet like any other:
+
+```text
+P1  The flow solve without a factorisation   the `iterative` solver's flow systems by multigrid on the pressure form;   in
+                                             a session chooses its solver
+P2  The constrained solve                    the systems of steps in which cells give all they hold: a preconditioner
+                                             that knows the constraint, or a Courant bound in `advance` so that they
+                                             are rare (docs/PERFORMANCE.md §2.3)
+P3  Diffusion's Newton                       the diffusion substep where a substance enters a cell: a third of the step
+P4  The budget again                         C1's measurement repeated; Q1 asked again
+```
+
+`exact` is the reference solver and is not touched: the baseline's scenes run under it and their digests hold.
+
+### P1: the flow solve without a factorisation
+
+`goo/world/flowmg.py`, `tests/world/test_world_flowmg.py`; the sheet is `out/living/p01.png`, drawn by
+`studies/living/p01_flow.py` from `bench/living_step.py solvers`. The `iterative` solver's flow systems are solved by
+GMRES preconditioned by one V-cycle of geometric multigrid on the pressure form (`docs/DYNAMICS.md` §9a), for one
+density and for several, and a session names its solver in its initial description (`docs/JOURNAL.md` §1).
+
+Measured 2026-11-27 on C1's film (a flooded paint with a second sprayed over it, 0.05 mm cells, 95 % humidity,
+through the journal), seconds a step:
+
+```text
+cells     exact    iterative   ratio   solves   iterations a solve   fell back   of them constrained
+ 1,024    0.057    0.055       1.0     90       12                   1           1 of 4
+ 2,304    0.123    0.097       1.3     82       13                   1           1 of 4
+ 4,096    0.233    0.149       1.6     82       13                   1           1 of 4
+ 9,216    0.616    0.371       1.7     108      18                   6           5 of 15
+16,384    1.44     0.727       2.0     105      21                   10          9 of 20
+65,536    11.9     4.04        2.9     120      24                   13          11 of 21
+```
+
+- Both solvers take the same steps (the same count at every size), and their looks of a 96 x 96 panel after 20 s
+  differ by at most 1 of 255 in one value.
+- The old `iterative` (GMRES on an incomplete LU) took 0.217, 0.807 and 2.23 s at the first three sizes.
+- `exact`'s cost goes as cells^1.29 over these sizes and `iterative`'s as cells^1.05. By those power laws a 2 cm
+  picture (160,000 cells, 5,000 steps) costs `exact` 42 h and `iterative` 12 h. C1's day for `exact` came from
+  timing no panel above 16,384 cells.
+- 28 of the 32 fallbacks are among the 68 solves in which some cell gives all it holds. Their preconditioner
+  ignores the constraint. That is P2.
+- Every world test passes under both solvers (563 passed, 4 skipped, 5 expected failures).

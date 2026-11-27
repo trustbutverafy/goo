@@ -31,10 +31,13 @@ line if known; and where it stands (open, with the checkpoint or stage that owes
   over it on a sealed ground, 20 s of world time): `exact` 0.054, 0.119 and 0.256 s a step at 1,024, 2,304 and 4,096
   cells; `iterative` 0.217, 0.807 and 2.23 s a step. Four to nine times slower, and growing faster with the panel.
   Five sizes up to 16,384 cells took `exact` 100 s in all; `iterative` had not finished them after 10 minutes, when it was stopped.
-- **Cause.** Not looked for. `docs/DYNAMICS.md` §9a says a solve that misses its tolerance within its budget is
-  factorised instead and counted as a fallback; the receipts' fallback counts were not read.
-- **Stands.** Open, with the performance owner. A session cannot choose its solver, so the journal always runs
-  `exact`.
+- **Cause.** Its preconditioner was an incomplete LU with a fill factor of 20 and a drop tolerance of 1e-5: nearly a
+  factorisation, built for every system, with GMRES run on top of it (and a full factorisation after that when
+  GMRES missed its tolerance).
+- **Stands.** Closed for the flow substep by checkpoint P1 of `docs/LIVING.md` (2026-11-27): the incomplete LU is
+  replaced by a multigrid cycle on the pressure form, and `iterative` is now 1.0 to 2.9 times faster than `exact`
+  from 1,024 to 65,536 cells. A session can name its solver. What remains open is the solves in which a cell gives
+  all it holds: 28 of 68 fell back to a factorisation.
 
 ## Recorded elsewhere, before this file existed
 

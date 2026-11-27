@@ -763,3 +763,28 @@ same physics with one FFT solve, which conserves matter and proves no energy ine
 a minute for the same picture. Stage 3 (multigrid flow) is therefore on the path of any living picture, and after
 it the diffusion substep's Newton solves are; the `iterative` solver is slower than `exact` on this film
 (`docs/NEGATIVE.md`).
+
+## 11. Stage 3, first part, as built (2026-11-27)
+
+`goo/world/flowmg.py`: the multigrid of §2.2 as the preconditioner of the `iterative` solver's flow systems, in
+place of the incomplete LU. What differs from the prototype and from the plan:
+
+- **The systems are the active set's, unchanged.** The orientation predictor, the stuck faces and the saturated
+  cells stay as they are; the cycle replaces the linear solve only, to the solver's tolerance (1e-10) under GMRES,
+  so `iterative` still "solves the same systems" (SPEC §3) and the two solvers take the same steps. The ray of §2.1
+  is not built: it becomes useful when the solve is allowed to be inexact.
+- **Several densities.** The block per cell is over (δh, δm, w_A), solved as a 2 x 2 after eliminating w_A; one
+  density is its special case (`docs/DYNAMICS.md` §9a).
+- **The box, not the window, sets the hierarchy:** the active cells' bounding box grown to multiples of 2^K in
+  absolute coordinates, so no margin of 2^K is asked of the window (§2.2's condition) and O5 holds as it did.
+- **Compiled and packed.** The smoother and the residual are numba kernels over one array of 24 coefficients a
+  cell and one of 3 unknowns a cell: 22 ns a cell visit against 140 ns with a separate array for each coefficient
+  (measured on a 160 x 160 box).
+- **Saturated cells:** their multipliers are eliminated and the reduced system is preconditioned by the
+  unconstrained cycle. This is the weak point: 28 of 68 such solves fell back to a factorisation on the sprayed
+  film, against 4 of 519 others.
+
+Measured through the journal on the film of §10: 4.04 s a step at 65,536 cells against `exact`'s 11.9 s; cost
+~ cells^1.05 against cells^1.29 (`docs/LIVING.md` §5 has the table). The whole suite runs in 383 s against 433 s.
+Not done: the Courant bound, mobility limiting, the yield stress inside the cycle (a stuck face is a face of zero
+mobility here, which is what the active set already makes of it).
